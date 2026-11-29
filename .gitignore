@@ -13,6 +13,15 @@ dist/
 build/
 .gradle/
 
+# テストの出力・ログ
+coverage/
+test-results/
+playwright-report/
+*.log
+
+# 自分の PC だけの Claude Code 設定
+.claude/settings.local.json
+
 # エディタ・OS
 .vscode/
 .idea/
