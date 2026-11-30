@@ -1,0 +1,10 @@
+body {
+  margin: 0;
+  font-family: system-ui, 'Yu Gothic UI', Meiryo, sans-serif;
+}
+
+main {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 16px;
+}
