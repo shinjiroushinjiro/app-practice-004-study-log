@@ -78,6 +78,26 @@ export function parseDate(yearText: string, monthText: string, dayText: string):
   return toDateString(date)
 }
 
+// その日がある週の、月曜から日曜までの 7 日分の日付
+export function weekDates(date: string): string[] {
+  const [year, month, day] = date.split('-').map(Number)
+  // getDay() は日曜が 0。月曜から何日たったかに直す（月曜が 0、日曜が 6）
+  const fromMonday = (new Date(year, month - 1, day).getDay() + 6) % 7
+  return [0, 1, 2, 3, 4, 5, 6].map((i) =>
+    toDateString(new Date(year, month - 1, day - fromMonday + i)),
+  )
+}
+
+// 記録の分を全部足す
+export function totalMinutes(records: StudyRecord[]): number {
+  return records.reduce((sum, r) => sum + r.minutes, 0)
+}
+
+// 日付が、その 7 日分に入っている記録だけを選ぶ
+export function recordsIn(records: StudyRecord[], dates: string[]): StudyRecord[] {
+  return records.filter((r) => dates.includes(r.date))
+}
+
 // 入力した日より前の日付の記録は「あとで記録」
 export function isLater(record: StudyRecord): boolean {
   return record.date < toDateString(new Date(record.createdAt))
