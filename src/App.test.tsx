@@ -58,7 +58,7 @@ test('教科と分を選ぶと記録でき、開き直しても残る', () => {
 
   expect(loadRecords()).toMatchObject([{ subject: 'sansu', minutes: 10, date: '2026-01-15' }])
   expect(screen.getByRole('button', { name: '記録する' })).toBeDisabled()
-  expect(screen.queryByText('あとで記録')).not.toBeInTheDocument()
+  expect(screen.queryByText(/あとで記録/)).not.toBeInTheDocument()
 })
 
 test('「きのう」の記録には「あとで記録」と入力した日が付く', () => {
@@ -174,6 +174,43 @@ test('「ほかの日」で打った日付は、日が変わっても置きか�
   vi.setSystemTime(new Date(2026, 0, 16, 7, 0))
   press('記録する')
   expect(loadRecords()[0].date).toBe('2026-01-15')
+})
+
+test('「きのう」のまま日が変わったら一度止めて、次は新しいきのうで保存する', () => {
+  openForm()
+  press('算数')
+  press('10分')
+  press('きのう')
+  vi.setSystemTime(new Date(2026, 0, 16, 0, 1))
+  press('記録する')
+  expect(loadRecords()).toHaveLength(0)
+  press('記録する')
+  expect(loadRecords()[0].date).toBe('2026-01-15')
+})
+
+test('日が変わったあと、欄を選ぶと新しい今日を打てる', () => {
+  openForm()
+  press('算数')
+  press('10分')
+  press('ほかの日')
+  vi.setSystemTime(new Date(2026, 0, 16, 0, 1))
+  fireEvent.focus(screen.getByLabelText('月'))
+  type('月', '1')
+  type('日', '16')
+  press('記録する')
+  expect(loadRecords()[0].date).toBe('2026-01-16')
+})
+
+test('年がおかしいときは、年の欄を確かめるように知らせる', () => {
+  vi.setSystemTime(new Date(2027, 0, 5, 18, 0))
+  openForm()
+  press('国語')
+  press('5分')
+  setDate('2027', '12', '28')
+  expect(screen.getByText(/年の欄をたしかめてね/)).toBeInTheDocument()
+  expect(screen.getByText('日付をたしかめてね。')).toBeInTheDocument()
+  setDate('26', '1', '4')
+  expect(screen.getByText(/年は 4 けた/)).toBeInTheDocument()
 })
 
 test('記録したあとは、日付が今日に戻る', () => {

@@ -27,10 +27,11 @@ type NumberFieldProps = {
   label: string
   value: string
   onChange: (text: string) => void
+  onFocus?: () => void
 }
 
 // 数字を打つ欄
-function NumberField({ label, value, onChange }: NumberFieldProps) {
+function NumberField({ label, value, onChange, onFocus }: NumberFieldProps) {
   return (
     <label>
       {label}
@@ -38,6 +39,7 @@ function NumberField({ label, value, onChange }: NumberFieldProps) {
         type="text"
         inputMode="numeric"
         value={value}
+        onFocus={onFocus}
         onChange={(e) => onChange(e.target.value)}
       />
     </label>
@@ -72,9 +74,21 @@ export default function AddRecord({ onAdd }: Props) {
   // 「ほかの日」で、月と日を入れたのに使えないときの知らせ
   let dateError = ''
   if (dateMode === 'other' && monthText !== '' && dayText !== '' && !dateIsValid) {
-    if (typedDate === null) dateError = 'その日はありません。数字をたしかめてね。'
-    else if (typedDate > today) dateError = 'まだ来ていない日は、記録できません。'
-    else dateError = '1 年より前の日は、記録できません。'
+    // 同じ月日が、前の年なら記録できるか（1 月に 12 月の分を入れる場合）
+    const lastYear = parseDate(String(Number(today.slice(0, 4)) - 1), monthText, dayText)
+    const lastYearIsValid = lastYear !== null && lastYear >= oldestDate(today)
+
+    if (!/^\d{4}$/.test(yearText.normalize('NFKC').trim())) {
+      dateError = '年は 4 けたの数字で入れてね。'
+    } else if (typedDate === null) {
+      dateError = 'その日はありません。数字をたしかめてね。'
+    } else if (typedDate > today) {
+      dateError = lastYearIsValid
+        ? 'まだ来ていない日です。年の欄をたしかめてね。'
+        : 'まだ来ていない日は、記録できません。'
+    } else {
+      dateError = '1 年より前の日は、記録できません。'
+    }
   }
   const timeError = choice === 'other' && hourText + minuteText !== '' && minutes === null
 
@@ -211,9 +225,10 @@ export default function AddRecord({ onAdd }: Props) {
         </div>
         {dateMode === 'other' && (
           <div className="fields">
-            <NumberField label="年" value={yearText} onChange={setYearText} />
-            <NumberField label="月" value={monthText} onChange={setMonthText} />
-            <NumberField label="日" value={dayText} onChange={setDayText} />
+            {/* 欄を選んだときにも、日が変わっていないか確かめる */}
+            <NumberField label="年" value={yearText} onChange={setYearText} onFocus={refreshToday} />
+            <NumberField label="月" value={monthText} onChange={setMonthText} onFocus={refreshToday} />
+            <NumberField label="日" value={dayText} onChange={setDayText} onFocus={refreshToday} />
           </div>
         )}
         {dateError && <p className="error">{dateError}</p>}
@@ -224,7 +239,9 @@ export default function AddRecord({ onAdd }: Props) {
           ? `${formatDate(date)}の ${subjectOf(subject).label} ${minutes}分`
           : subject === null || minutes === null
             ? '教科と時間をえらんでね。'
-            : '日付を入れてね。'}
+            : dateError
+              ? '日付をたしかめてね。'
+              : '日付を入れてね。'}
       </p>
       <button type="submit" className="primary" disabled={!ready}>
         記録する
