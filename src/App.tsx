@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import AddRecord from './AddRecord.tsx'
 import RecordList from './RecordList.tsx'
+import WeekSummary from './WeekSummary.tsx'
 import type { StudyRecord } from './records.ts'
 import { addRecord, deleteRecord, loadRecords } from './storage.ts'
 
@@ -19,7 +20,7 @@ function readAll(): Data {
 }
 
 export default function App() {
-  const [screen, setScreen] = useState<'today' | 'add'>('today')
+  const [screen, setScreen] = useState<'today' | 'add' | 'week'>('today')
   const [data, setData] = useState(readAll)
 
   // 別のタブで記録が変わったら、読み直す
@@ -51,11 +52,16 @@ export default function App() {
         </p>
       )}
 
-      {screen === 'today' ? (
+      {screen === 'today' && (
         <button type="button" onClick={() => setScreen('add')}>
           あとから入力
         </button>
-      ) : (
+      )}
+
+      {/* 読めないときは、「0分」のように見せない */}
+      {screen === 'week' && !data.broken && <WeekSummary records={data.records} />}
+
+      {screen === 'add' && (
         <>
           <button type="button" onClick={() => setScreen('today')}>
             もどる
@@ -71,6 +77,26 @@ export default function App() {
             </>
           )}
         </>
+      )}
+
+      {/* 入力中は出さない。日付の「今日」ボタンと、タブの「今日」を押しまちがえないため */}
+      {screen !== 'add' && (
+        <nav className="tabs">
+          <button
+            type="button"
+            aria-current={screen === 'today' ? 'page' : undefined}
+            onClick={() => setScreen('today')}
+          >
+            今日
+          </button>
+          <button
+            type="button"
+            aria-current={screen === 'week' ? 'page' : undefined}
+            onClick={() => setScreen('week')}
+          >
+            1週間
+          </button>
+        </nav>
       )}
     </main>
   )
