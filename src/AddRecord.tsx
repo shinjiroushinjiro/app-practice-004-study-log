@@ -1,10 +1,11 @@
 // 「あとから入力」の画面の入力欄。教科 → 分 → 日付 → 記録する。
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   MAX_MINUTES,
   SUBJECTS,
   formatDate,
+  oldestDate,
   parseMinutes,
   subjectOf,
   toDateString,
@@ -29,24 +30,39 @@ export default function AddRecord({ onAdd }: Props) {
 
   const date = pickedDate ?? today
   const minutes = choice === 'other' ? parseMinutes(otherText) : choice
-  const dateIsValid = date !== '' && date <= today
+  const oldest = oldestDate(today)
+  const dateIsValid = date >= oldest && date <= today
   const ready = subject !== null && minutes !== null && dateIsValid
+
+  // 画面を開いたまま日が変わっていたら「今日」を取り直す。変わっていたら true。
+  function refreshToday(): boolean {
+    const realToday = toDateString(new Date())
+    if (realToday === today) return false
+    setToday(realToday)
+    if (pickedDate === null) {
+      setMessage('日付が変わりました。日付をたしかめてね。')
+    }
+    return true
+  }
+
+  // ほかの画面から戻ってきたときにも、日付を確かめる
+  useEffect(() => {
+    window.addEventListener('focus', refreshToday)
+    document.addEventListener('visibilitychange', refreshToday)
+    return () => {
+      window.removeEventListener('focus', refreshToday)
+      document.removeEventListener('visibilitychange', refreshToday)
+    }
+  })
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault() // ページの読み直しを止める
     if (subject === null || minutes === null || !dateIsValid) return
 
-    const now = new Date()
-    const realToday = toDateString(now)
-    // 画面を開いたまま日が変わったら、保存せずに日付を見直してもらう
-    if (realToday !== today) {
-      setToday(realToday)
-      if (pickedDate === null) {
-        setMessage('日付が変わりました。日付をたしかめて、もう一度押してね。')
-        return
-      }
-    }
+    // 日が変わっていて日付を選んでいないなら、保存せずに見直してもらう
+    if (refreshToday() && pickedDate === null) return
 
+    const now = new Date()
     const saved = onAdd({
       id: crypto.randomUUID(),
       subject,
@@ -63,6 +79,8 @@ export default function AddRecord({ onAdd }: Props) {
     setSubject(null)
     setChoice(null)
     setOtherText('')
+    // 次の記録が、気づかないうちに前の日にならないように、今日に戻す
+    setPickedDate(null)
   }
 
   return (
@@ -129,11 +147,14 @@ export default function AddRecord({ onAdd }: Props) {
         <input
           type="date"
           value={date}
+          min={oldest}
           max={today}
-          onChange={(e) => setPickedDate(e.target.value === today ? null : e.target.value)}
+          onFocus={refreshToday}
+          // 選んだ日付はそのまま持つ（日が変わっても、勝手に置きかえない）
+          onChange={(e) => setPickedDate(e.target.value)}
         />
       </label>
-      {!dateIsValid && <p className="error">今日か、前の日付をえらんでね。</p>}
+      {!dateIsValid && <p className="error">今日までの 1 年の中で、日付をえらんでね。</p>}
 
       <p className="summary">
         {ready

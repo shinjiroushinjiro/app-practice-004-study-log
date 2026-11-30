@@ -32,10 +32,17 @@ export function toDateString(date: Date): string {
   return `${date.getFullYear()}-${month}-${day}`
 }
 
-// 画面に出す形（例: 1月31日）
+// 画面に出す形（例: 1月31日）。今年でなければ、打ち間違いに気づけるように年も出す。
 export function formatDate(date: string): string {
-  const [, month, day] = date.split('-')
-  return `${Number(month)}月${Number(day)}日`
+  const [year, month, day] = date.split('-')
+  const text = `${Number(month)}月${Number(day)}日`
+  return Number(year) === new Date().getFullYear() ? text : `${Number(year)}年${text}`
+}
+
+// 選べる一番古い日付（1 年前の同じ日）
+export function oldestDate(today: string): string {
+  const [year, month, day] = today.split('-').map(Number)
+  return toDateString(new Date(year - 1, month - 1, day))
 }
 
 // 入力された文字を分にする。1〜180 の整数でなければ null。全角の数字も受け付ける。
