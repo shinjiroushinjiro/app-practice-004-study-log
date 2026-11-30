@@ -1,0 +1,59 @@
+// 記録 1 件の形と、記録についての決まりごと。画面や保存のことは書かない。
+
+export const SUBJECTS = [
+  { id: 'kokugo', label: '国語', color: '#d55e00' },
+  { id: 'sansu', label: '算数', color: '#0072b2' },
+  { id: 'eigo', label: '英語', color: '#cc79a7' },
+  { id: 'rika', label: '理科', color: '#009e73' },
+  { id: 'shakai', label: '社会', color: '#e69f00' },
+] as const
+
+export type SubjectId = (typeof SUBJECTS)[number]['id']
+
+export type StudyRecord = {
+  id: string
+  subject: SubjectId
+  minutes: number
+  date: string // 勉強した日（例: 2026-01-31）
+  createdAt: string // 入力した日時
+}
+
+export const MAX_MINUTES = 180
+export const RECENT_COUNT = 10
+
+export function subjectOf(id: SubjectId) {
+  return SUBJECTS.find((s) => s.id === id)!
+}
+
+// 端末の時刻で「年-月-日」にする。toISOString() は世界標準時になり、朝は前の日になるので使わない。
+export function toDateString(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+// 画面に出す形（例: 1月31日）
+export function formatDate(date: string): string {
+  const [, month, day] = date.split('-')
+  return `${Number(month)}月${Number(day)}日`
+}
+
+// 入力された文字を分にする。1〜180 の整数でなければ null。全角の数字も受け付ける。
+export function parseMinutes(text: string): number | null {
+  const half = text.normalize('NFKC').trim()
+  if (!/^\d+$/.test(half)) return null
+  const minutes = Number(half)
+  return minutes >= 1 && minutes <= MAX_MINUTES ? minutes : null
+}
+
+// 入力した日より前の日付の記録は「あとで記録」
+export function isLater(record: StudyRecord): boolean {
+  return record.date < toDateString(new Date(record.createdAt))
+}
+
+// 入力したのが新しい順に 10 件
+export function recentRecords(records: StudyRecord[]): StudyRecord[] {
+  return [...records]
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, RECENT_COUNT)
+}

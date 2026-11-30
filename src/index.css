@@ -8,3 +8,103 @@ main {
   margin: 0 auto;
   padding: 16px;
 }
+
+button,
+input {
+  font: inherit;
+  min-height: 44px; /* 指で押しやすい大きさ */
+}
+
+button {
+  padding: 0 12px;
+  border: 2px solid #666;
+  border-radius: 8px;
+  background: #fff;
+  color: #222;
+}
+
+button:disabled {
+  border-color: #bbb;
+  color: #888;
+}
+
+fieldset {
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+
+label {
+  display: block;
+  margin-top: 8px;
+}
+
+label input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.choice {
+  padding: 0 2px;
+}
+
+.subject {
+  border-bottom-width: 8px;
+}
+
+/* 選んだボタンは、色だけでなく ✓ と太字でも分かるようにする */
+.choice[aria-pressed='true'] {
+  background: #222;
+  color: #fff;
+  font-weight: bold;
+}
+
+.choice[aria-pressed='true']::before {
+  content: '✓';
+}
+
+.primary {
+  width: 100%;
+}
+
+.summary {
+  text-align: center;
+  font-weight: bold;
+}
+
+output {
+  display: block;
+  margin-top: 8px;
+}
+
+.error {
+  color: #b00020;
+}
+
+.records {
+  padding: 0;
+  list-style: none;
+}
+
+.records li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding-left: 8px;
+  border-left: 8px solid;
+}
+
+.later {
+  margin-left: 8px;
+  font-size: 0.8em;
+  color: #555;
+}

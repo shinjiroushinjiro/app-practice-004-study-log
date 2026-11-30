@@ -1,9 +1,65 @@
-// アプリの一番外側の画面。機能はこれから足していく。
+// アプリの一番外側。どの画面を出すかと、記録の一覧を持つ。
+import { useEffect, useState } from 'react'
+import AddRecord from './AddRecord.tsx'
+import RecordList from './RecordList.tsx'
+import type { StudyRecord } from './records.ts'
+import { addRecord, deleteRecord, loadRecords } from './storage.ts'
+
+const LOAD_ERROR = '記録を読みこめませんでした。おうちの人か先生に知らせてね。'
+const SAVE_ERROR = '保存できませんでした。画面を開き直して、もう一度ためしてね。'
+
+function readAll(): { records: StudyRecord[]; error: string } {
+  try {
+    return { records: loadRecords(), error: '' }
+  } catch {
+    return { records: [], error: LOAD_ERROR }
+  }
+}
+
 export default function App() {
+  const [screen, setScreen] = useState<'today' | 'add'>('today')
+  const [data, setData] = useState(readAll)
+
+  // 別のタブで記録が変わったら、読み直す
+  useEffect(() => {
+    const reload = () => setData(readAll())
+    window.addEventListener('storage', reload)
+    return () => window.removeEventListener('storage', reload)
+  }, [])
+
+  // 保存先を書きかえて、画面の一覧もそろえる。失敗したら false。
+  function change(write: () => StudyRecord[]): boolean {
+    try {
+      setData({ records: write(), error: '' })
+      return true
+    } catch {
+      setData((current) => ({ ...current, error: SAVE_ERROR }))
+      return false
+    }
+  }
+
   return (
     <main>
       <h1>勉強きろく</h1>
-      <p>じゅんび中です。</p>
+      {data.error && (
+        <p role="alert" className="error">
+          {data.error}
+        </p>
+      )}
+
+      {screen === 'today' ? (
+        <button type="button" onClick={() => setScreen('add')}>
+          あとから入力
+        </button>
+      ) : (
+        <>
+          <button type="button" onClick={() => setScreen('today')}>
+            もどる
+          </button>
+          <AddRecord onAdd={(record) => change(() => addRecord(record))} />
+          <RecordList records={data.records} onDelete={(id) => change(() => deleteRecord(id))} />
+        </>
+      )}
     </main>
   )
 }
