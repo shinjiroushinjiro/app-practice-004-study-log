@@ -45,12 +45,37 @@ export function oldestDate(today: string): string {
   return toDateString(new Date(year - 1, month - 1, day))
 }
 
-// 入力された文字を分にする。1〜180 の整数でなければ null。全角の数字も受け付ける。
-export function parseMinutes(text: string): number | null {
+// 1 日前の日付
+export function dayBefore(date: string): string {
+  const [year, month, day] = date.split('-').map(Number)
+  return toDateString(new Date(year, month - 1, day - 1))
+}
+
+// 入力欄の文字を数字にする。全角も受け付ける。数字でなければ null。
+function toNumber(text: string): number | null {
   const half = text.normalize('NFKC').trim()
-  if (!/^\d+$/.test(half)) return null
-  const minutes = Number(half)
-  return minutes >= 1 && minutes <= MAX_MINUTES ? minutes : null
+  return /^\d+$/.test(half) ? Number(half) : null
+}
+
+// 「時間」と「分」の欄を、合計の分にする。空の欄は 0。1〜180 分でなければ null。
+export function parseDuration(hourText: string, minuteText: string): number | null {
+  const hours = hourText.trim() === '' ? 0 : toNumber(hourText)
+  const minutes = minuteText.trim() === '' ? 0 : toNumber(minuteText)
+  if (hours === null || minutes === null || minutes > 59) return null
+  const total = hours * 60 + minutes
+  return total >= 1 && total <= MAX_MINUTES ? total : null
+}
+
+// 「年」「月」「日」の欄を日付にする。2 月 30 日のような無い日は null。
+export function parseDate(yearText: string, monthText: string, dayText: string): string | null {
+  const year = toNumber(yearText)
+  const month = toNumber(monthText)
+  const day = toNumber(dayText)
+  if (year === null || month === null || day === null || year < 1000 || year > 9999) return null
+  const date = new Date(year, month - 1, day)
+  // 無い日は次の月などにずれるので、同じかどうかで確かめる
+  if (date.getMonth() !== month - 1 || date.getDate() !== day) return null
+  return toDateString(date)
 }
 
 // 入力した日より前の日付の記録は「あとで記録」

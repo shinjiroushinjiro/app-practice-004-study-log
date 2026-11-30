@@ -4,15 +4,47 @@ import type { FormEvent } from 'react'
 import {
   MAX_MINUTES,
   SUBJECTS,
+  dayBefore,
   formatDate,
   oldestDate,
-  parseMinutes,
+  parseDate,
+  parseDuration,
   subjectOf,
   toDateString,
 } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
 
 const MINUTE_CHOICES = [5, 10, 15, 30]
+
+type DateMode = 'today' | 'yesterday' | 'other'
+const DATE_CHOICES: { mode: DateMode; label: string }[] = [
+  { mode: 'today', label: '今日' },
+  { mode: 'yesterday', label: 'きのう' },
+  { mode: 'other', label: 'ほかの日' },
+]
+
+type NumberFieldProps = {
+  label: string
+  value: string
+  onChange: (text: string) => void
+  onFocus?: () => void
+}
+
+// 数字を打つ欄
+function NumberField({ label, value, onChange, onFocus }: NumberFieldProps) {
+  return (
+    <label>
+      {label}
+      <input
+        type="text"
+        inputMode="numeric"
+        value={value}
+        onFocus={onFocus}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    </label>
+  )
+}
 
 type Props = {
   // 保存できたら true を返す
@@ -22,24 +54,51 @@ type Props = {
 export default function AddRecord({ onAdd }: Props) {
   const [subject, setSubject] = useState<SubjectId | null>(null)
   const [choice, setChoice] = useState<number | 'other' | null>(null)
-  const [otherText, setOtherText] = useState('')
+  // 「他」の入力欄
+  const [hourText, setHourText] = useState('')
+  const [minuteText, setMinuteText] = useState('')
   const [today, setToday] = useState(() => toDateString(new Date()))
-  // null は「今日」。日付を選び直したときだけ値が入る。
-  const [pickedDate, setPickedDate] = useState<string | null>(null)
+  const [dateMode, setDateMode] = useState<DateMode>('today')
+  // 「ほかの日」の入力欄
+  const [yearText, setYearText] = useState('')
+  const [monthText, setMonthText] = useState('')
+  const [dayText, setDayText] = useState('')
   const [message, setMessage] = useState('')
 
-  const date = pickedDate ?? today
-  const minutes = choice === 'other' ? parseMinutes(otherText) : choice
-  const oldest = oldestDate(today)
-  const dateIsValid = date >= oldest && date <= today
+  const minutes = choice === 'other' ? parseDuration(hourText, minuteText) : choice
+  const typedDate = parseDate(yearText, monthText, dayText)
+  const date = dateMode === 'today' ? today : dateMode === 'yesterday' ? dayBefore(today) : typedDate
+  const dateIsValid = date !== null && date >= oldestDate(today) && date <= today
   const ready = subject !== null && minutes !== null && dateIsValid
+
+  // 「ほかの日」で、月と日を入れたのに使えないときの知らせ
+  let dateError = ''
+  if (dateMode === 'other' && monthText !== '' && dayText !== '' && !dateIsValid) {
+    // 同じ月日が、前の年なら記録できるか（1 月に 12 月の分を入れる場合）
+    const lastYear = parseDate(String(Number(today.slice(0, 4)) - 1), monthText, dayText)
+    const lastYearIsValid = lastYear !== null && lastYear >= oldestDate(today)
+
+    if (!/^\d{4}$/.test(yearText.normalize('NFKC').trim())) {
+      dateError = '年は 4 けたの数字で入れてね。'
+    } else if (typedDate === null) {
+      dateError = 'その日はありません。数字をたしかめてね。'
+    } else if (typedDate > today) {
+      dateError = lastYearIsValid
+        ? 'まだ来ていない日です。年の欄をたしかめてね。'
+        : 'まだ来ていない日は、記録できません。'
+    } else {
+      dateError = '1 年より前の日は、記録できません。'
+    }
+  }
+  const timeError = choice === 'other' && hourText + minuteText !== '' && minutes === null
 
   // 画面を開いたまま日が変わっていたら「今日」を取り直す。変わっていたら true。
   function refreshToday(): boolean {
     const realToday = toDateString(new Date())
     if (realToday === today) return false
     setToday(realToday)
-    if (pickedDate === null) {
+    // 「今日」「きのう」は指す日が変わるので知らせる
+    if (dateMode !== 'other') {
       setMessage('日付が変わりました。日付をたしかめてね。')
     }
     return true
@@ -57,10 +116,10 @@ export default function AddRecord({ onAdd }: Props) {
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault() // ページの読み直しを止める
-    if (subject === null || minutes === null || !dateIsValid) return
+    if (subject === null || minutes === null || date === null || !dateIsValid) return
 
-    // 日が変わっていて日付を選んでいないなら、保存せずに見直してもらう
-    if (refreshToday() && pickedDate === null) return
+    // 「今日」「きのう」のまま日が変わっていたら、保存せずに見直してもらう
+    if (refreshToday() && dateMode !== 'other') return
 
     const now = new Date()
     const saved = onAdd({
@@ -78,9 +137,21 @@ export default function AddRecord({ onAdd }: Props) {
     // 続けて 2 回押して同じ記録が入らないように、教科と分は選び直し
     setSubject(null)
     setChoice(null)
-    setOtherText('')
+    setHourText('')
+    setMinuteText('')
     // 次の記録が、気づかないうちに前の日にならないように、今日に戻す
-    setPickedDate(null)
+    setDateMode('today')
+  }
+
+  function chooseDate(mode: DateMode) {
+    refreshToday()
+    // 「ほかの日」を開くときは、今年を入れておく
+    if (mode === 'other' && dateMode !== 'other') {
+      setYearText(String(new Date().getFullYear()))
+      setMonthText('')
+      setDayText('')
+    }
+    setDateMode(mode)
   }
 
   return (
@@ -104,7 +175,7 @@ export default function AddRecord({ onAdd }: Props) {
       </fieldset>
 
       <fieldset>
-        <legend>分</legend>
+        <legend>勉強した時間</legend>
         <div className="choices">
           {MINUTE_CHOICES.map((m) => (
             <button
@@ -127,39 +198,50 @@ export default function AddRecord({ onAdd }: Props) {
           </button>
         </div>
         {choice === 'other' && (
-          <label>
-            何分？（1〜{MAX_MINUTES}）
-            <input
-              type="text"
-              inputMode="numeric"
-              value={otherText}
-              onChange={(e) => setOtherText(e.target.value)}
-            />
-          </label>
+          <div className="fields">
+            <NumberField label="時間" value={hourText} onChange={setHourText} />
+            <NumberField label="分" value={minuteText} onChange={setMinuteText} />
+          </div>
         )}
-        {choice === 'other' && otherText !== '' && minutes === null && (
-          <p className="error">1〜{MAX_MINUTES} の数字を入れてね。</p>
+        {timeError && (
+          <p className="error">合わせて 1〜{MAX_MINUTES} 分にしてね（分の欄は 0〜59）。</p>
         )}
       </fieldset>
 
-      <label>
-        日付
-        <input
-          type="date"
-          value={date}
-          min={oldest}
-          max={today}
-          onFocus={refreshToday}
-          // 選んだ日付はそのまま持つ（日が変わっても、勝手に置きかえない）
-          onChange={(e) => setPickedDate(e.target.value)}
-        />
-      </label>
-      {!dateIsValid && <p className="error">今日までの 1 年の中で、日付をえらんでね。</p>}
+      <fieldset>
+        <legend>日付</legend>
+        <div className="choices three">
+          {DATE_CHOICES.map(({ mode, label }) => (
+            <button
+              key={mode}
+              type="button"
+              className="choice"
+              aria-pressed={dateMode === mode}
+              onClick={() => chooseDate(mode)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {dateMode === 'other' && (
+          <div className="fields">
+            {/* 欄を選んだときにも、日が変わっていないか確かめる */}
+            <NumberField label="年" value={yearText} onChange={setYearText} onFocus={refreshToday} />
+            <NumberField label="月" value={monthText} onChange={setMonthText} onFocus={refreshToday} />
+            <NumberField label="日" value={dayText} onChange={setDayText} onFocus={refreshToday} />
+          </div>
+        )}
+        {dateError && <p className="error">{dateError}</p>}
+      </fieldset>
 
       <p className="summary">
         {ready
           ? `${formatDate(date)}の ${subjectOf(subject).label} ${minutes}分`
-          : '教科と分をえらんでね。'}
+          : subject === null || minutes === null
+            ? '教科と時間をえらんでね。'
+            : dateError
+              ? '日付をたしかめてね。'
+              : '日付を入れてね。'}
       </p>
       <button type="submit" className="primary" disabled={!ready}>
         記録する

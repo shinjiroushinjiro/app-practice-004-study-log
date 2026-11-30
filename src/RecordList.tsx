@@ -1,5 +1,12 @@
 // 最近入力した記録の一覧と「消す」ボタン。
-import { RECENT_COUNT, formatDate, isLater, recentRecords, subjectOf } from './records.ts'
+import {
+  RECENT_COUNT,
+  formatDate,
+  isLater,
+  recentRecords,
+  subjectOf,
+  toDateString,
+} from './records.ts'
 import type { StudyRecord } from './records.ts'
 
 type Props = {
@@ -26,7 +33,11 @@ export default function RecordList({ records, onDelete }: Props) {
             <li key={record.id} style={{ borderLeftColor: subject.color }}>
               <span>
                 {text}
-                {isLater(record) && <span className="later">あとで記録</span>}
+                {isLater(record) && (
+                  <span className="later">
+                    あとで記録（{formatDate(toDateString(new Date(record.createdAt)))}に入力）
+                  </span>
+                )}
               </span>
               <button
                 type="button"

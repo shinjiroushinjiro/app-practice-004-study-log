@@ -24,8 +24,16 @@ function openForm() {
   press('あとから入力')
 }
 
-function setDate(value: string) {
-  fireEvent.change(screen.getByLabelText('日付'), { target: { value } })
+function type(label: string, value: string) {
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+}
+
+// 「ほかの日」で年月日を打つ
+function setDate(year: string, month: string, day: string) {
+  press('ほかの日')
+  type('年', year)
+  type('月', month)
+  type('日', day)
 }
 
 const OLD = {
@@ -50,38 +58,59 @@ test('教科と分を選ぶと記録でき、開き直しても残る', () => {
 
   expect(loadRecords()).toMatchObject([{ subject: 'sansu', minutes: 10, date: '2026-01-15' }])
   expect(screen.getByRole('button', { name: '記録する' })).toBeDisabled()
-  expect(screen.queryByText('あとで記録')).not.toBeInTheDocument()
+  expect(screen.queryByText(/あとで記録/)).not.toBeInTheDocument()
 })
 
-test('前の日付の記録には「あとで記録」が付く', () => {
+test('「きのう」の記録には「あとで記録」と入力した日が付く', () => {
   openForm()
   press('国語')
   press('5分')
-  setDate('2026-01-14')
+  press('きのう')
   press('記録する')
-  expect(screen.getByText('あとで記録')).toBeInTheDocument()
+  expect(loadRecords()[0].date).toBe('2026-01-14')
+  expect(screen.getByText('あとで記録（1月15日に入力）')).toBeInTheDocument()
 })
 
-test('未来の日付は記録できない', () => {
+test('無い日、未来の日、1 年より前の日は記録できない', () => {
   openForm()
   press('国語')
   press('5分')
-  setDate('2026-01-16')
-  expect(screen.getByRole('button', { name: '記録する' })).toBeDisabled()
+  for (const [year, month, day, text] of [
+    ['2025', '2', '30', 'その日はありません'],
+    ['2026', '1', '16', 'まだ来ていない日'],
+    ['2025', '1', '14', '1 年より前'],
+  ]) {
+    setDate(year, month, day)
+    expect(screen.getByText(text, { exact: false })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '記録する' })).toBeDisabled()
+  }
 })
 
-test('「他」は 1〜180 の整数だけ（全角も使える）', () => {
+test('「ほかの日」は今年が入っていて、全角でも打てる', () => {
+  openForm()
+  press('国語')
+  press('5分')
+  press('ほかの日')
+  expect(screen.getByLabelText('年')).toHaveValue('2026')
+  type('月', '１')
+  type('日', '１０')
+  press('記録する')
+  expect(loadRecords()[0].date).toBe('2026-01-10')
+})
+
+test('「他」は時間と分を打ち、合わせて 1〜180 分', () => {
   openForm()
   press('英語')
   press('他')
-  const input = screen.getByLabelText('何分？（1〜180）')
-  for (const bad of ['0', '181', '1.5', 'あ']) {
-    fireEvent.change(input, { target: { value: bad } })
+  for (const [hours, minutes] of [['0', '0'], ['3', '1'], ['', '60'], ['1.5', ''], ['', 'あ'], ['', '']]) {
+    type('時間', hours)
+    type('分', minutes)
     expect(screen.getByRole('button', { name: '記録する' })).toBeDisabled()
   }
-  fireEvent.change(input, { target: { value: '４５' } })
+  type('時間', '１')
+  type('分', '20')
   press('記録する')
-  expect(loadRecords()[0].minutes).toBe(45)
+  expect(loadRecords()[0].minutes).toBe(80)
 })
 
 test('確認で「はい」なら消え、「いいえ」なら残る', () => {
@@ -125,7 +154,7 @@ test('開いたまま日が変わったら、一度止めて日付を見直し�
   expect(loadRecords()[0].date).toBe('2026-01-16')
 })
 
-test('日が変わった画面に戻ると、新しい今日を選べる', () => {
+test('日が変わった画面に戻ると、知らせて新しい今日になる', () => {
   openForm()
   press('算数')
   press('10分')
@@ -133,37 +162,71 @@ test('日が変わった画面に戻ると、新しい今日を選べる', () =>
   act(() => {
     window.dispatchEvent(new Event('focus'))
   })
-  expect(screen.getByLabelText('日付')).toHaveValue('2026-01-16')
-  expect(screen.getByLabelText('日付')).toHaveAttribute('max', '2026-01-16')
+  expect(screen.getByRole('status')).toHaveTextContent('日付が変わりました')
+  expect(screen.getByText('1月16日の 算数 10分')).toBeInTheDocument()
 })
 
-test('日が変わったあとに選んだ「きのう」は、そのまま保存する', () => {
+test('「ほかの日」で打った日付は、日が変わっても置きかえない', () => {
   openForm()
   press('算数')
   press('10分')
+  setDate('2026', '1', '15')
   vi.setSystemTime(new Date(2026, 0, 16, 7, 0))
-  setDate('2026-01-14')
-  setDate('2026-01-15')
   press('記録する')
   expect(loadRecords()[0].date).toBe('2026-01-15')
+})
+
+test('「きのう」のまま日が変わったら一度止めて、次は新しいきのうで保存する', () => {
+  openForm()
+  press('算数')
+  press('10分')
+  press('きのう')
+  vi.setSystemTime(new Date(2026, 0, 16, 0, 1))
+  press('記録する')
+  expect(loadRecords()).toHaveLength(0)
+  press('記録する')
+  expect(loadRecords()[0].date).toBe('2026-01-15')
+})
+
+test('日が変わったあと、欄を選ぶと新しい今日を打てる', () => {
+  openForm()
+  press('算数')
+  press('10分')
+  press('ほかの日')
+  vi.setSystemTime(new Date(2026, 0, 16, 0, 1))
+  fireEvent.focus(screen.getByLabelText('月'))
+  type('月', '1')
+  type('日', '16')
+  press('記録する')
+  expect(loadRecords()[0].date).toBe('2026-01-16')
+})
+
+test('年がおかしいときは、年の欄を確かめるように知らせる', () => {
+  vi.setSystemTime(new Date(2027, 0, 5, 18, 0))
+  openForm()
+  press('国語')
+  press('5分')
+  setDate('2027', '12', '28')
+  expect(screen.getByText(/年の欄をたしかめてね/)).toBeInTheDocument()
+  expect(screen.getByText('日付をたしかめてね。')).toBeInTheDocument()
+  setDate('26', '1', '4')
+  expect(screen.getByText(/年は 4 けた/)).toBeInTheDocument()
 })
 
 test('記録したあとは、日付が今日に戻る', () => {
   openForm()
   press('国語')
   press('5分')
-  setDate('2026-01-14')
+  press('きのう')
   press('記録する')
-  expect(screen.getByLabelText('日付')).toHaveValue('2026-01-15')
+  expect(screen.getByRole('button', { name: '今日' })).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('1 年より前は記録できず、今年でない日付は年も出る', () => {
+test('今年でない日付は年も出る', () => {
   openForm()
   press('国語')
   press('5分')
-  setDate('0026-01-15')
-  expect(screen.getByRole('button', { name: '記録する' })).toBeDisabled()
-  setDate('2025-12-31')
+  setDate('2025', '12', '31')
   press('記録する')
   expect(screen.getByRole('button', { name: '2025年12月31日 国語 5分を消す' })).toBeInTheDocument()
 })
