@@ -197,6 +197,11 @@ output {
   background: #fff;
 }
 
+/* キーボードで移動したとき、選んでいるボタンがタブの裏に入らないようにする */
+html {
+  scroll-padding-bottom: 76px;
+}
+
 /* タブがある画面は、一番下の中身がタブに隠れないように、下を空ける */
 main:has(.tabs) {
   padding-bottom: 76px;

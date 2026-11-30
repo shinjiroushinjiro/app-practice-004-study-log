@@ -80,6 +80,16 @@ test('開いたまま週が変わって画面に戻ると、新しい週にな�
   expect(screen.getByText(/今週/)).toHaveTextContent('今週 0分前の週 20分')
 })
 
+test('画面に戻る操作が無くても、週が変わったあとの読み直しで新しい週になる', () => {
+  openWeek()
+  vi.setSystemTime(new Date(2026, 0, 19, 7, 0)) // 次の月曜
+  add('2026-01-19', 'eigo', 30) // 別のタブで足した
+  act(() => {
+    window.dispatchEvent(new StorageEvent('storage', { key: STORAGE_KEY }))
+  })
+  expect(screen.getByText(/今週/)).toHaveTextContent('今週 30分')
+})
+
 test('別のタブで足した記録が、合計に入る', () => {
   openWeek()
   add('2026-01-15', 'eigo', 30)

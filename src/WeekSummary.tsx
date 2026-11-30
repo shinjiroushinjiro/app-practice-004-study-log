@@ -20,18 +20,23 @@ type Props = {
 }
 
 export default function WeekSummary({ records }: Props) {
-  const [today, setToday] = useState(() => toDateString(new Date()))
   // 曜日ごとのグラフで見る教科
   const [selected, setSelected] = useState<SubjectId | 'all'>('all')
+  const [today, setToday] = useState(() => toDateString(new Date()))
 
-  // 画面を開いたまま日や週が変わることがあるので、戻ってきたときに取り直す
+  // 画面を開いたまま日や週が変わることがあるので、次のときに「今日」を取り直す:
+  // 画面に戻ったとき、別のタブで記録が変わったとき、1 分ごと
   useEffect(() => {
     const refresh = () => setToday(toDateString(new Date()))
     window.addEventListener('focus', refresh)
+    window.addEventListener('storage', refresh)
     document.addEventListener('visibilitychange', refresh)
+    const timer = window.setInterval(refresh, 60_000)
     return () => {
       window.removeEventListener('focus', refresh)
+      window.removeEventListener('storage', refresh)
       document.removeEventListener('visibilitychange', refresh)
+      window.clearInterval(timer)
     }
   }, [])
 
