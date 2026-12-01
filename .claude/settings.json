@@ -1,5 +1,22 @@
 {
   "permissions": {
+    "ask": [
+      "Bash(rm *)",
+      "Bash(rmdir *)",
+      "Bash(unlink *)",
+      "Bash(del *)",
+      "Bash(git rm *)",
+      "Bash(git clean *)",
+      "PowerShell(Remove-Item*)",
+      "PowerShell(rm *)",
+      "PowerShell(ri *)",
+      "PowerShell(del *)",
+      "PowerShell(erase *)",
+      "PowerShell(rmdir *)",
+      "PowerShell(rd *)",
+      "PowerShell(git rm *)",
+      "PowerShell(git clean *)"
+    ],
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.local)",

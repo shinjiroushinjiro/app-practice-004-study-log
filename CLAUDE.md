@@ -27,6 +27,8 @@
 - Issue を作らずに作業を始める
 - パスワード・トークン・APIキーをコードや GitHub に載せる（`.env` に書き、`.gitignore` で除外済み）
 
+- ファイルの削除（`rm`・`Remove-Item`・`git rm`・`git clean` など）は、`.claude/settings.json` の `permissions.ask` で、毎回ユーザーに確認が出る。名前を指定して頼まれたものだけを消し、消す前に対象を見る。確認が出るのは書いた名前のコマンドだけで、`node` や `python` などの中から消す方法は止められない（使わない）。
+
 `.claude/settings.json` とフックでも止まる（フックを直したら `.claude/hooks/test-hooks.ps1` を動かす）。GitHub 側のルールセットでも、main は PR 必須・削除と強制プッシュは禁止。
 
 ## 公開リポジトリの安全（必須）
