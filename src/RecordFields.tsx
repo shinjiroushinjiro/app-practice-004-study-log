@@ -107,7 +107,7 @@ export function TimePicker({
       )}
       {error && (
         <p className="error">
-          勉強した時間は、1分〜{MAX_MINUTES / 60}時間（{MAX_MINUTES}分）まで入れられるよ。「分」の欄には 0〜59 を入れてね。
+          「時間」の欄は 0〜{MAX_MINUTES / 60}、「分」の欄は 0〜59 を入れてね。ぜんぶで 1分〜{MAX_MINUTES / 60}時間までだよ。
         </p>
       )}
     </fieldset>
