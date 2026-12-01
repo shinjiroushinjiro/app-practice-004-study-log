@@ -16,10 +16,12 @@ export type StudyRecord = {
   minutes: number
   date: string // 勉強した日（例: 2026-01-31）
   createdAt: string // 入力した日時
+  memo?: string // 一言メモ。書かなかった記録には、この項目が無い
 }
 
 export const MAX_MINUTES = 180
 export const RECENT_COUNT = 10
+export const MAX_MEMO_LENGTH = 50
 
 export function subjectOf(id: SubjectId) {
   return SUBJECTS.find((s) => s.id === id)!

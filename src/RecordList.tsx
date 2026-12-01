@@ -18,7 +18,8 @@ export default function RecordList({ records, onDelete }: Props) {
   const recent = recentRecords(records)
 
   function handleDelete(record: StudyRecord, text: string) {
-    if (window.confirm(`${text}\nこの記録を消しますか？`)) onDelete(record.id)
+    const memo = record.memo ? `\nメモ: ${record.memo}` : ''
+    if (window.confirm(`${text}${memo}\nこの記録を消しますか？`)) onDelete(record.id)
   }
 
   return (
@@ -33,6 +34,7 @@ export default function RecordList({ records, onDelete }: Props) {
             <li key={record.id} style={{ borderLeftColor: subject.color }}>
               <span>
                 {text}
+                {record.memo && <span className="memo">{record.memo}</span>}
                 {isLater(record) && (
                   <span className="later">
                     あとで記録（{formatDate(toDateString(new Date(record.createdAt)))}に入力）

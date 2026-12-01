@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
+  MAX_MEMO_LENGTH,
   MAX_MINUTES,
   SUBJECTS,
   dayBefore,
@@ -63,6 +64,7 @@ export default function AddRecord({ onAdd }: Props) {
   const [yearText, setYearText] = useState('')
   const [monthText, setMonthText] = useState('')
   const [dayText, setDayText] = useState('')
+  const [memoText, setMemoText] = useState('')
   const [message, setMessage] = useState('')
 
   const minutes = choice === 'other' ? parseDuration(hourText, minuteText) : choice
@@ -122,12 +124,14 @@ export default function AddRecord({ onAdd }: Props) {
     if (refreshToday() && dateMode !== 'other') return
 
     const now = new Date()
+    const memo = memoText.trim() // 前と後ろの空白を取る。空白だけなら空になる
     const saved = onAdd({
       id: crypto.randomUUID(),
       subject,
       minutes,
       date,
       createdAt: now.toISOString(),
+      ...(memo !== '' && { memo }), // 書いたときだけ、memo を足す
     })
     if (!saved) {
       setMessage('')
@@ -139,6 +143,7 @@ export default function AddRecord({ onAdd }: Props) {
     setChoice(null)
     setHourText('')
     setMinuteText('')
+    setMemoText('')
     // 次の記録が、気づかないうちに前の日にならないように、今日に戻す
     setDateMode('today')
   }
@@ -233,6 +238,20 @@ export default function AddRecord({ onAdd }: Props) {
         )}
         {dateError && <p className="error">{dateError}</p>}
       </fieldset>
+
+      <label>
+        一言メモ（まとめの紙にのります。{MAX_MEMO_LENGTH}文字まで）
+        <input
+          type="text"
+          maxLength={MAX_MEMO_LENGTH}
+          value={memoText}
+          onChange={(e) => setMemoText(e.target.value)}
+          // 書いている途中で Enter を押しても、記録されないようにする
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.preventDefault()
+          }}
+        />
+      </label>
 
       <p className="summary">
         {ready

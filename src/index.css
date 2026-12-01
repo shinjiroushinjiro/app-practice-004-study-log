@@ -133,6 +133,20 @@ output {
   border-left: 8px solid;
 }
 
+/* 長いメモや、区切りの無い英字でも、折り返して画面からはみ出さないようにする */
+.records li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.records button {
+  flex-shrink: 0;
+}
+
+.memo {
+  display: block;
+}
+
 .later {
   display: block;
   font-size: 0.8em;
