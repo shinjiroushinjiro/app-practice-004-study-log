@@ -1,5 +1,5 @@
 // ブラウザの保存場所（localStorage）への読み書き。ここ以外では localStorage を触らない。
-import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES, MEMO_TOPICS } from './goals.ts'
+import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES, MAX_SKIPS, MEMO_TOPICS } from './goals.ts'
 import type { DailyGoal, DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
 import { SUBJECTS, toDateString } from './records.ts'
 import type { StudyRecord } from './records.ts'
@@ -112,7 +112,9 @@ function isDailyGoal(value: unknown): value is DailyGoal {
     SUBJECTS.some((s) => s.id === g.subject) &&
     GOAL_MINUTES.includes(g.subjectMinutes as number) &&
     typeof g.memoTopic === 'string' &&
-    Object.hasOwn(MEMO_TOPICS, g.memoTopic)
+    Object.hasOwn(MEMO_TOPICS, g.memoTopic) &&
+    (g.skipped === undefined ||
+      (Array.isArray(g.skipped) && g.skipped.every((i) => [0, 1, 2].includes(i))))
   )
 }
 
@@ -141,4 +143,14 @@ export function ensureDailyGoals(dates: string[], create: () => DailyGoal): Dail
   for (const date of missing) next[date] = create()
   localStorage.setItem(DAILY_KEY, JSON.stringify(next))
   return next
+}
+
+// その日の目標を 1 つ飛ばす。回数を使い切っていたら、何もしない。
+export function skipGoal(date: string, index: number) {
+  const goals = loadDailyGoals() // 直前に読み直す
+  const goal = goals[date]
+  const skipped = goal?.skipped ?? []
+  if (!goal || skipped.length >= MAX_SKIPS) return
+  const next = { ...goals, [date]: { ...goal, skipped: [...skipped, index] } }
+  localStorage.setItem(DAILY_KEY, JSON.stringify(next))
 }

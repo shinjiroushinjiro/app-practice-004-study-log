@@ -1,12 +1,14 @@
 // アプリの一番外側。どの画面を出すかと、記録の一覧を持つ。
 import { useEffect, useMemo, useState } from 'react'
 import AddRecord from './AddRecord.tsx'
+import ClearedPopup from './ClearedPopup.tsx'
+import type { Cleared } from './ClearedPopup.tsx'
 import GoalForm from './GoalForm.tsx'
 import GoalSettingsForm from './GoalSettingsForm.tsx'
 import RecordList from './RecordList.tsx'
 import TodayGoal from './TodayGoal.tsx'
 import WeekSummary from './WeekSummary.tsx'
-import { createDailyGoal } from './goals.ts'
+import { createDailyGoal, judgeGoals, newlyDone } from './goals.ts'
 import type { DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
 import { recordsIn, toDateString } from './records.ts'
 import type { StudyRecord } from './records.ts'
@@ -20,6 +22,7 @@ import {
   loadRecords,
   saveGoal,
   saveGoalSettings,
+  skipGoal,
 } from './storage.ts'
 
 const LOAD_ERROR = '記録を読みこめませんでした。おうちの人か先生に知らせてね。'
@@ -120,6 +123,7 @@ export default function App() {
   )
 
   const todayGoal = dailyData.goals?.[today]
+  const [cleared, setCleared] = useState<Cleared | null>(null)
 
   // 別のタブで記録や目標が変わったら、読み直す
   useEffect(() => {
@@ -142,6 +146,38 @@ export default function App() {
       const now = readAll()
       setData(now.broken ? now : { ...now, error: SAVE_ERROR })
       return false
+    }
+  }
+
+  // 記録を足して、できた目標があればポップアップを出す
+  function add(record: StudyRecord): boolean {
+    let records: StudyRecord[] = []
+    const saved = change(() => (records = addRecord(record)))
+    if (!saved) return false
+
+    // あとから入力した日は、まだ目標が無いことがあるので、ここで用意する
+    const next = { records, broken: false, error: '' }
+    const { goals } = prepareDaily(today, next, goalData.goal, settingsData.settings)
+    const goal = goals?.[record.date]
+    if (!goal) return true
+
+    const after = recordsIn(records, [record.date])
+    const before = after.filter((r) => r.id !== record.id)
+    const texts = newlyDone(goal, before, after)
+    if (texts.length > 0) {
+      const allDone = judgeGoals(goal, after).every((g) => g.done)
+      setCleared({ date: record.date, texts, allDone })
+    }
+    return true
+  }
+
+  function skip(index: number) {
+    try {
+      skipGoal(today, index)
+      // 一覧を作り直すと、画面が保存先を読み直す
+      setData((current) => ({ ...current, error: '' }))
+    } catch {
+      setData((current) => ({ ...current, error: SAVE_ERROR }))
     }
   }
 
@@ -212,7 +248,11 @@ export default function App() {
           )}
           {/* 記録が読めないときは、「0/3」のように見せない */}
           {todayGoal && !data.broken && !goalData.broken && (
-            <TodayGoal goal={todayGoal} records={recordsIn(data.records, [today])} />
+            <TodayGoal
+              goal={todayGoal}
+              records={recordsIn(data.records, [today])}
+              onSkip={skip}
+            />
           )}
           <button type="button" onClick={() => setScreen('add')}>
             あとから入力
@@ -263,7 +303,7 @@ export default function App() {
           {/* 読めないときは、「記録が無い」ように見せず、入力も出さない */}
           {!data.broken && (
             <>
-              <AddRecord onAdd={(record) => change(() => addRecord(record))} />
+              <AddRecord onAdd={add} />
               <RecordList
                 records={data.records}
                 onDelete={(id) => change(() => deleteRecord(id))}
@@ -271,6 +311,10 @@ export default function App() {
             </>
           )}
         </>
+      )}
+
+      {cleared && (
+        <ClearedPopup cleared={cleared} today={today} onClose={() => setCleared(null)} />
       )}
 
       {/* 入力中は出さない。日付の「今日」ボタンと、タブの「今日」を押しまちがえないため */}

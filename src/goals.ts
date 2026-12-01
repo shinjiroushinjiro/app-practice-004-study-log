@@ -41,7 +41,11 @@ export type DailyGoal = {
   subject: SubjectId // 2 番: この教科を
   subjectMinutes: number // 2 番: この分
   memoTopic: MemoTopic // 3 番: 一言メモのお題
+  skipped?: number[] // 飛ばした目標の番号（0〜2）を、飛ばした順に
 }
+
+// スキップできるのは、1 日にこの回数まで
+export const MAX_SKIPS = 2
 
 // 日付（例: 2026-01-31）ごとの目標
 export type DailyGoals = Record<string, DailyGoal>
@@ -77,4 +81,17 @@ export function judgeGoals(goal: DailyGoal, records: StudyRecord[]) {
       done: records.some((r) => r.memo !== undefined && r.memo !== ''),
     },
   ]
+}
+
+// 目標を出す順番。番号の順で、飛ばしたものは後ろに回す
+export function goalOrder(skipped: number[]): number[] {
+  return skipped.reduce((order, i) => [...order.filter((n) => n !== i), i], [0, 1, 2])
+}
+
+// 記録を足して、新しくできた目標の文。before と after は、その日の記録
+export function newlyDone(goal: DailyGoal, before: StudyRecord[], after: StudyRecord[]) {
+  const old = judgeGoals(goal, before)
+  return judgeGoals(goal, after)
+    .filter((g, i) => g.done && !old[i].done)
+    .map((g) => g.text)
 }

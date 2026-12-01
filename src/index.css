@@ -337,3 +337,44 @@ main:has(.tabs) {
   margin: 8px 0 0;
   font-size: 1.15em;
 }
+
+/* 今日の目標の文と、右のスキップのボタン */
+.today-goal-body {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.today-goal-body p {
+  min-width: 0;
+}
+
+.today-goal-body button {
+  flex-shrink: 0;
+  margin-top: 8px;
+  font-size: 0.85em;
+}
+
+.today-goal .skip-note {
+  font-size: 0.85em;
+  color: #555;
+}
+
+/* できたときのポップアップ */
+.popup {
+  width: min(320px, calc(100% - 32px));
+  box-sizing: border-box;
+  border: 2px solid #222;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.popup::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.popup ul {
+  padding: 0;
+  list-style: none;
+}
