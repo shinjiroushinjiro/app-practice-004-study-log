@@ -2,12 +2,14 @@
 import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES, MAX_SKIPS, MEMO_TOPICS } from './goals.ts'
 import type { DailyGoal, DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
 import { SUBJECTS, toDateString } from './records.ts'
-import type { StudyRecord } from './records.ts'
+import type { StudyRecord, SubjectId } from './records.ts'
+import type { TimerState } from './timer.ts'
 
 export const STORAGE_KEY = 'study-log.records'
 export const GOAL_KEY = 'study-log.goal'
 export const SETTINGS_KEY = 'study-log.goal-settings'
 export const DAILY_KEY = 'study-log.daily-goals'
+export const TIMER_KEY = 'study-log.timer'
 
 function isRecord(value: unknown): value is StudyRecord {
   if (typeof value !== 'object' || value === null) return false
@@ -161,4 +163,49 @@ export function replaceDailyGoal(date: string, goal: DailyGoal) {
   const skipped = goals[date]?.skipped
   const next = { ...goals, [date]: { ...goal, ...(skipped && { skipped }) } }
   localStorage.setItem(DAILY_KEY, JSON.stringify(next))
+}
+
+function isTimer(value: unknown): value is TimerState {
+  if (typeof value !== 'object' || value === null) return false
+  const t = value as Partial<TimerState>
+  const isTime = (v: unknown) => typeof v === 'string' && !Number.isNaN(Date.parse(v))
+  return (
+    SUBJECTS.some((s) => s.id === t.subject) &&
+    isTime(t.startedAt) &&
+    (t.stoppedAt === undefined || isTime(t.stoppedAt))
+  )
+}
+
+// 計測中の内容を読む。はかっていなければ null。壊れていたらエラーにする。
+export function loadTimer(): TimerState | null {
+  const text = localStorage.getItem(TIMER_KEY)
+  if (text === null) return null
+  const data: unknown = JSON.parse(text)
+  if (!isTimer(data)) throw new Error('保存されている計測の形がちがいます')
+  return data
+}
+
+function saveTimer(timer: TimerState): TimerState {
+  localStorage.setItem(TIMER_KEY, JSON.stringify(timer))
+  return timer
+}
+
+// 別のタブではかり始めていたら、そちらを残す
+export function startTimer(subject: SubjectId): TimerState {
+  return loadTimer() ?? saveTimer({ subject, startedAt: new Date().toISOString() })
+}
+
+// 画面に出ていた計測（startedAt）だけを止める。止めた時刻は、最初に止めたときのまま
+export function stopTimer(startedAt: string): TimerState | null {
+  const timer = loadTimer()
+  if (!timer || timer.startedAt !== startedAt || timer.stoppedAt) return timer
+  return saveTimer({ ...timer, stoppedAt: new Date().toISOString() })
+}
+
+// 画面に出ていた計測だけを消す。別の計測に変わっていたら、残して返す
+export function clearTimer(startedAt: string): TimerState | null {
+  const timer = loadTimer()
+  if (timer && timer.startedAt !== startedAt) return timer
+  localStorage.removeItem(TIMER_KEY)
+  return null
 }
