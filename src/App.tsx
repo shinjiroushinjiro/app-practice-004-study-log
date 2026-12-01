@@ -8,6 +8,7 @@ import type { Cleared } from './ClearedPopup.tsx'
 import GoalForm from './GoalForm.tsx'
 import GoalSettingsForm from './GoalSettingsForm.tsx'
 import RecordList from './RecordList.tsx'
+import ReportSheet from './ReportSheet.tsx'
 import TodayGoal from './TodayGoal.tsx'
 import WeekSummary from './WeekSummary.tsx'
 import { flowersOf } from './flowers.ts'
@@ -111,12 +112,13 @@ function useToday(): string {
   return today
 }
 
-type Screen = 'today' | 'add' | 'week' | 'garden' | 'goal' | 'goal-settings'
+type Screen = 'today' | 'add' | 'week' | 'report' | 'garden' | 'goal' | 'goal-settings'
 
 // 下のタブ。「花畑」は一番右
 const TABS: { screen: Screen; label: string }[] = [
   { screen: 'today', label: '今日' },
   { screen: 'week', label: '1週間' },
+  { screen: 'report', label: 'まとめの紙' },
   { screen: 'garden', label: '花畑' },
 ]
 
@@ -337,6 +339,17 @@ export default function App() {
       {/* 読めないときは、「0分」のように見せない */}
       {screen === 'week' && !data.broken && (
         <WeekSummary records={data.records} goals={dailyData.goals} />
+      )}
+
+      {/* 記録が読めないときは、「0分」の紙を作らない */}
+      {screen === 'report' && !data.broken && (
+        <ReportSheet
+          title={goalData.goal?.title ?? null}
+          titleBroken={goalData.broken}
+          records={data.records}
+          goals={dailyData.goals}
+          today={today}
+        />
       )}
 
       {screen === 'add' && (

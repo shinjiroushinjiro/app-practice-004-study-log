@@ -1,0 +1,30 @@
+// 教科ごとの時間の横の棒。「1週間」と「まとめの紙」で使う。
+// 色が分からなくても読めるように、教科名と分の数字を添える。
+import { SUBJECTS, totalMinutes } from './records.ts'
+import type { StudyRecord } from './records.ts'
+
+export default function SubjectBars({ records }: { records: StudyRecord[] }) {
+  const subjects = SUBJECTS.map((s) => ({
+    ...s,
+    minutes: totalMinutes(records.filter((r) => r.subject === s.id)),
+  }))
+  // 一番長い教科の棒を、横いっぱいにする（0 で割らないように、最低 1）
+  const longest = Math.max(1, ...subjects.map((s) => s.minutes))
+
+  return (
+    <ul className="subject-bars" aria-label="教科ごとの時間">
+      {subjects.map((s) => (
+        <li key={s.id}>
+          <span>{s.label}</span>
+          <span aria-hidden="true">
+            <span
+              className="bar"
+              style={{ width: `${(s.minutes / longest) * 100}%`, background: s.color }}
+            />
+          </span>
+          <span className="amount">{s.minutes}分</span>
+        </li>
+      ))}
+    </ul>
+  )
+}

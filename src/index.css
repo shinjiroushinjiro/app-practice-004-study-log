@@ -428,3 +428,109 @@ main:has(.tabs) {
   text-align: center;
   color: #555;
 }
+
+/* タブが 4 つになるので、文字が折り返さないようにする */
+.tabs {
+  gap: 6px;
+  padding: 8px;
+}
+
+.tabs button {
+  padding: 0 2px;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+/* ここから「まとめの紙」の画面 */
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.report h3 {
+  margin: 12px 0 4px;
+  border-bottom: 1px solid #999;
+}
+
+.report p {
+  margin: 4px 0;
+}
+
+.report-goal,
+.report-memos li {
+  overflow-wrap: anywhere;
+}
+
+.report-memos {
+  margin: 4px 0;
+  padding-left: 1.2em;
+}
+
+.report-later {
+  font-size: 0.85em;
+  color: #555;
+}
+
+.report-check {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.report-check span {
+  height: 56px;
+  padding: 2px 6px;
+  border: 1px solid #222;
+  font-size: 0.85em;
+}
+
+/* 印刷では、紙に要らないものを出さない */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  body {
+    font-size: 11pt;
+    /* 棒と花の色が、印刷で消えないようにする */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  main,
+  main:has(.tabs) {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* 画面の上の知らせは紙に出さない（欠けた内容は、紙の中に書く） */
+  main > [role='alert'],
+  main > h1,
+  .tabs,
+  .no-print {
+    display: none;
+  }
+
+  /* 1 枚に収めるために、メモと確認欄を詰める */
+  .report-memos {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+
+  .report-check span {
+    height: 44px;
+  }
+
+  .report .week-flowers .flower {
+    width: 28px;
+    height: 28px;
+  }
+
+  .report-confirm,
+  .week-flowers {
+    break-inside: avoid;
+  }
+}
