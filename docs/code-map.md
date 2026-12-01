@@ -9,15 +9,17 @@
 | `useStudyData.ts` | アプリが持つデータと、それを変える操作 |
 | `storage.ts` | ブラウザの保存場所への読み書き（ここ以外は触らない） |
 
-「記録する」を押してから保存されるまで: 画面の部品 → `useStudyData.ts` の `add` → `storage.ts` の `addRecord`。
+「記録する」を押してから保存されるまで:
+- あとから入力: `AddRecord.tsx` → `useStudyData.ts` の `add` → `storage.ts` の `addRecord`
+- はかった後: `Timer.tsx` → `TodayScreen.tsx` → `useStudyData.ts` の `saveMeasured` → `add` → `addRecord`
 
 ## 画面
 | 画面 | ファイル |
 |---|---|
 | 今日 | `TodayScreen.tsx`（中の部品: `TodayGoal.tsx`、`Timer.tsx`） |
 | あとから入力 | `AddRecord.tsx`、`RecordList.tsx` |
-| 1週間 | `WeekSummary.tsx`（部品: `SubjectBars.tsx`、`WeekFlowers.tsx`） |
-| まとめの紙 | `ReportSheet.tsx` |
+| 1週間 | `WeekSummary.tsx`（部品: `SubjectBars.tsx`、`WeekFlowers.tsx`。まとめの紙と共用） |
+| まとめの紙 | `ReportSheet.tsx`（`SubjectBars.tsx` と `WeekFlowers.tsx` も使う） |
 | 花畑 | `Garden.tsx` |
 | 目標を決める、今日の目標の設定 | `GoalForm.tsx`、`GoalSettingsForm.tsx` |
 | 保護者の方へ | `ParentSettings.tsx` |
