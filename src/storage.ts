@@ -1,8 +1,10 @@
 // ブラウザの保存場所（localStorage）への読み書き。ここ以外では localStorage を触らない。
-import { SUBJECTS } from './records.ts'
+import type { Goal, GoalInput } from './goals.ts'
+import { SUBJECTS, toDateString } from './records.ts'
 import type { StudyRecord } from './records.ts'
 
 export const STORAGE_KEY = 'study-log.records'
+export const GOAL_KEY = 'study-log.goal'
 
 function isRecord(value: unknown): value is StudyRecord {
   if (typeof value !== 'object' || value === null) return false
@@ -45,4 +47,27 @@ export function deleteRecord(id: string): StudyRecord[] {
   const records = loadRecords().filter((r) => r.id !== id)
   saveRecords(records)
   return records
+}
+
+function isGoal(value: unknown): value is Goal {
+  if (typeof value !== 'object' || value === null) return false
+  const g = value as Partial<Goal>
+  return typeof g.title === 'string' && typeof g.startDate === 'string'
+}
+
+// 保存されている目標を読む。まだ無ければ null。壊れていたらエラーにする。
+export function loadGoal(): Goal | null {
+  const text = localStorage.getItem(GOAL_KEY)
+  if (text === null) return null
+  const data: unknown = JSON.parse(text)
+  if (!isGoal(data)) throw new Error('保存されている目標の形がちがいます')
+  return data
+}
+
+export function saveGoal(input: GoalInput): Goal {
+  // 決め直しても、最初に決めた日は変えない
+  const startDate = loadGoal()?.startDate ?? toDateString(new Date())
+  const goal = { ...input, startDate }
+  localStorage.setItem(GOAL_KEY, JSON.stringify(goal))
+  return goal
 }

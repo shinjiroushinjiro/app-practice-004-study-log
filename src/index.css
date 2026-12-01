@@ -264,3 +264,21 @@ main:has(.tabs) {
   border-radius: 8px;
   padding: 0 12px;
 }
+
+/* 大きい目標。押せると分かるように、右に「>」を出す */
+.big-goal {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.big-goal span:first-child {
+  min-width: 0;
+}
