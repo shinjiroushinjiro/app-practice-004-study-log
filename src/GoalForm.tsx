@@ -29,11 +29,12 @@ export default function GoalForm({ goal, onSave, onOpenSettings }: Props) {
       <label>
         大きい目標
         <span className="hint">（{MAX_GOAL_LENGTH}文字まで）</span>
-        <input
-          type="text"
+        {/* 長い目標も全文が読めるように、数行の欄にする。改行は入れない */}
+        <textarea
+          rows={3}
           maxLength={MAX_GOAL_LENGTH}
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={(e) => setTitle(e.target.value.replace(/[\r\n]/g, ''))}
           // 書いている途中で Enter を押しても、決まらないようにする
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.preventDefault()

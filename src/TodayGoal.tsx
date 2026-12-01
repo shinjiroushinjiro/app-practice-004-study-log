@@ -29,7 +29,7 @@ export default function TodayGoal({ goal, records, onSkip }: Props) {
           残り{undone.length}/{goals.length}
         </span>
         {next !== undefined && (
-          // 見た目は丸と「残り/全部」の数字だけ。読み上げには、言葉で伝える
+          // 見た目は「スキップ 残り/全部」。読み上げには、言葉で伝える
           <button
             type="button"
             className="skip"
@@ -40,7 +40,7 @@ export default function TodayGoal({ goal, records, onSkip }: Props) {
               if (e.detail <= 1) onSkip(next)
             }}
           >
-            {skipsLeft}/{MAX_SKIPS}
+            スキップ {skipsLeft}/{MAX_SKIPS}
           </button>
         )}
       </div>
