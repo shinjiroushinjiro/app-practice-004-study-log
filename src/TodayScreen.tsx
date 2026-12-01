@@ -59,14 +59,17 @@ export default function TodayScreen({ study, notice, onNotice, go }: Props) {
           onPause={study.pause}
           onResume={study.resume}
           onStop={study.stop}
-          onContinue={study.keepMeasuring}
-          onSave={(record) => {
-            const message = study.saveMeasured(record)
+          onContinue={(startedAt, stoppedAt) => {
+            const message = study.keepMeasuring(startedAt, stoppedAt)
             if (message !== null) onNotice(message)
           }}
-          onDiscard={(startedAt) => {
+          onSave={(record, stoppedAt) => {
+            const message = study.saveMeasured(record, stoppedAt)
+            if (message !== null) onNotice(message)
+          }}
+          onDiscard={(startedAt, stoppedAt) => {
             if (window.confirm('はかった時間を、記録しないで消しますか？')) {
-              study.discard(startedAt)
+              study.discard(startedAt, stoppedAt)
             }
           }}
         />

@@ -232,10 +232,11 @@ export function continueTimer(startedAt: string): TimerState | null {
   return saveTimer({ ...rest, pausedMs: (timer.pausedMs ?? 0) + stopped })
 }
 
-// 画面に出ていた計測だけを消す。別の計測に変わっていたら、残して返す
-export function clearTimer(startedAt: string): TimerState | null {
+// 画面に出ていた、止めた計測だけを消す。
+// 別の計測に変わっていたり、別のタブで続きをはかっていたりしたら、残して返す
+export function clearTimer(startedAt: string, stoppedAt: string): TimerState | null {
   const timer = loadTimer()
-  if (timer && timer.startedAt !== startedAt) return timer
+  if (timer && (timer.startedAt !== startedAt || timer.stoppedAt !== stoppedAt)) return timer
   localStorage.removeItem(TIMER_KEY)
   return null
 }

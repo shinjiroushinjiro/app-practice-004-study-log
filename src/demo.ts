@@ -75,6 +75,7 @@ export function runDemo(mode: string) {
     replaceWithDemo(records, goal, goals)
   }
   if (mode === 'off') {
+    if (!window.confirm('テスト中に入れた内容は消えて、入れる前の内容に戻ります。よいですか？')) return
     window.alert(
       restoreFromDemo() ? '入れる前の内容に戻しました。' : '戻す控えがありません。何も変えていません。',
     )

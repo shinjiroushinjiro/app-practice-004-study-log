@@ -688,3 +688,22 @@ main:has(.timer) {
 .resume + .danger {
   margin-top: 8px;
 }
+
+/* 背の低い画面では、端の隙間を戻して、「おわる」がタブに隠れないようにする */
+@media screen and (max-height: 600px) {
+  main {
+    padding-top: 8px;
+  }
+
+  main:has(.tabs) {
+    padding-bottom: 76px;
+  }
+
+  .tabs {
+    padding-bottom: 8px;
+  }
+
+  .timer-time {
+    margin-bottom: 4px;
+  }
+}

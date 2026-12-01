@@ -26,7 +26,14 @@ export default function Tabs({ current, onSelect, onBack }: Props) {
       ))}
       {/* 画面を切り替えるタブではなく、入力を始めるボタン。見た目を変える */}
       {adding ? (
-        <button type="button" className="tab-add" onClick={onBack}>
+        // 二度押しの 2 回目は数えない（detail は続けて押した回数）
+        <button
+          type="button"
+          className="tab-add"
+          onClick={(e) => {
+            if (e.detail <= 1) onBack()
+          }}
+        >
           もどる
         </button>
       ) : (
@@ -34,7 +41,9 @@ export default function Tabs({ current, onSelect, onBack }: Props) {
           type="button"
           className="tab-add"
           aria-label="あとから入力"
-          onClick={() => onSelect('add')}
+          onClick={(e) => {
+            if (e.detail <= 1) onSelect('add')
+          }}
         >
           あとから
           <br />

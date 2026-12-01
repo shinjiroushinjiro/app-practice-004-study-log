@@ -36,6 +36,8 @@ import type { TimerState } from './timer.ts'
 import { useToday } from './useToday.ts'
 
 const TIMER_DONE_ELSEWHERE = 'この計測は、別の画面で記録か取り消しが済んでいます。'
+const TIMER_CHANGED_ELSEWHERE = 'この計測は、別の画面で続きをはかりました。時間をたしかめてね。'
+const TIMER_ALREADY_SAVED = 'この時間は、もう記録できています。'
 const TIMER_NOT_CLEARED =
   '記録はできました。片付けができなかったので、もう一度「記録する」を押してね。'
 
@@ -159,30 +161,34 @@ export function useStudyData() {
   const pause = (startedAt: string) => changeTimer(() => pauseTimer(startedAt))
   const resume = (startedAt: string) => changeTimer(() => resumeTimer(startedAt))
   const stop = (startedAt: string) => changeTimer(() => stopTimer(startedAt))
-  const discard = (startedAt: string) => changeTimer(() => clearTimer(startedAt))
+  const discard = (startedAt: string, stoppedAt: string) =>
+    changeTimer(() => clearTimer(startedAt, stoppedAt))
 
-  // 「おわる」の後で、続きからはかる
-  function keepMeasuring(startedAt: string) {
+  // 「おわる」の後で、続きからはかる。画面に出す知らせを返す（失敗したら null）
+  function keepMeasuring(startedAt: string, stoppedAt: string): string | null {
     // 記録できて計測だけ残っていた場合は、続けずに片付ける（続きが記録されないため）
-    if (readRecords().records.some((r) => r.id === `timer-${startedAt}`)) discard(startedAt)
-    else changeTimer(() => continueTimer(startedAt))
+    if (readRecords().records.some((r) => r.id === `timer-${startedAt}`)) {
+      return discard(startedAt, stoppedAt) ? TIMER_ALREADY_SAVED : null
+    }
+    return changeTimer(() => continueTimer(startedAt)) ? '' : null
   }
 
   // はかった時間を記録して、計測を終わる。画面に出す知らせを返す（無ければ null）
-  function saveMeasured(record: StudyRecord): string | null {
+  function saveMeasured(record: StudyRecord, stoppedAt: string): string | null {
     const startedAt = record.id.slice('timer-'.length)
     const now = readTimer()
     // 別のタブで記録か取り消しが済んでいたら、画面を合わせて知らせる
-    if (now.broken || now.timer?.startedAt !== startedAt) {
+    if (now.broken || now.timer?.startedAt !== startedAt || now.timer.stoppedAt !== stoppedAt) {
       setTimerData(now)
       setData(readRecords())
       // 読めないときは、読み込みの知らせだけを出す
-      return now.broken ? null : TIMER_DONE_ELSEWHERE
+      if (now.broken) return null
+      return now.timer?.startedAt === startedAt ? TIMER_CHANGED_ELSEWHERE : TIMER_DONE_ELSEWHERE
     }
     // 前に記録できて計測が残っていた場合は、足さずに片付ける
     const saved = readRecords().records.some((r) => r.id === record.id)
     if (!saved && !add(record)) return null
-    if (!discard(startedAt)) {
+    if (!discard(startedAt, stoppedAt)) {
       // 記録はできているので、「保存できませんでした」は出さない
       setData((current) => ({ ...current, error: '' }))
       return TIMER_NOT_CLEARED

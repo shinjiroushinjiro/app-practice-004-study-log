@@ -99,9 +99,9 @@ type Props = {
   onPause: (startedAt: string) => void
   onResume: (startedAt: string) => void
   onStop: (startedAt: string) => void
-  onContinue: (startedAt: string) => void
-  onSave: (record: StudyRecord) => void
-  onDiscard: (startedAt: string) => void
+  onContinue: (startedAt: string, stoppedAt: string) => void
+  onSave: (record: StudyRecord, stoppedAt: string) => void
+  onDiscard: (startedAt: string, stoppedAt: string) => void
 }
 
 export default function Timer({
@@ -140,17 +140,18 @@ export default function Timer({
     <section className={timer?.stoppedAt ? undefined : 'timer'} aria-label="時間をはかる">
       {timer?.stoppedAt ? (
         <Confirm
-          key={timer.startedAt}
+          // 別のタブで続けて止め直したら、欄を作り直す
+          key={`${timer.startedAt}-${timer.stoppedAt}`}
           timer={timer}
           goals={goals}
-          onSave={onSave}
+          onSave={(record) => onSave(record, timer.stoppedAt!)}
           onContinue={() => {
             // 二度押しの 2 回目が「一時停止」にならないようにする
             pressedAt.current = Date.now()
             setNow(Date.now())
-            onContinue(timer.startedAt)
+            onContinue(timer.startedAt, timer.stoppedAt!)
           }}
-          onDiscard={() => onDiscard(timer.startedAt)}
+          onDiscard={() => onDiscard(timer.startedAt, timer.stoppedAt!)}
         />
       ) : timer ? (
         <>

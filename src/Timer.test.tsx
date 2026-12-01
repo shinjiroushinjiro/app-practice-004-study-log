@@ -288,3 +288,49 @@ test('「はかるのを続ける」は、時間を消さずに戻る。止め�
   expect(minuteInput()).toHaveValue('8')
   expect(loadRecords()).toEqual([])
 })
+
+test('別のタブで続けた計測は、古い画面の「記録する」「消す」で消えない', () => {
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  render(<App />)
+  start()
+  pass(5)
+  press('おわる')
+  choose()
+  // 別のタブで「はかるのを続ける」を押した（知らせは届いていない）
+  const { startedAt } = loadTimer()!
+  const running = JSON.stringify({ startedAt })
+  localStorage.setItem(TIMER_KEY, running)
+  press('記録する')
+  expect(loadRecords()).toEqual([])
+  expect(localStorage.getItem(TIMER_KEY)).toBe(running)
+  expect(screen.getByRole('status')).toHaveTextContent('続きをはかりました')
+
+  press('おわる')
+  localStorage.setItem(TIMER_KEY, running)
+  press('記録しないで消す')
+  expect(localStorage.getItem(TIMER_KEY)).toBe(running)
+})
+
+test('記録済みの時間を「続ける」と、知らせて片付ける', () => {
+  render(<App />)
+  start()
+  pass(5)
+  press('おわる')
+  choose()
+  const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+    throw new Error('消せない')
+  })
+  press('記録する')
+  remove.mockRestore()
+  press('はかるのを続ける')
+  expect(screen.getByRole('status')).toHaveTextContent('もう記録できています')
+  expect(loadTimer()).toBeNull()
+  expect(loadRecords()).toHaveLength(1)
+})
+
+test('「あとから入力」を二度押ししても、すぐには戻らない', () => {
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'あとから入力' }), { detail: 1 })
+  fireEvent.click(screen.getByRole('button', { name: 'もどる' }), { detail: 2 })
+  expect(screen.getByRole('heading', { name: 'あとから入力' })).toBeInTheDocument()
+})
