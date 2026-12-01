@@ -31,6 +31,9 @@ npm run dev
 
 技術: React、TypeScript、Vite。記録はブラウザの中（localStorage）に保存します。
 
+## コードの地図
+[どのファイルに何があるか](docs/code-map.md)
+
 ## 要件定義
 [要件定義（下書き）](docs/requirements.md)
 
