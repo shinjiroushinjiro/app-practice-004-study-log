@@ -1,5 +1,4 @@
 // ブラウザの保存場所（localStorage）への読み書き。ここ以外では localStorage を触らない。
-import { GOAL_STEP, MAX_GOAL_MINUTES, MIN_GOAL_MINUTES } from './goals.ts'
 import type { Goal, GoalInput } from './goals.ts'
 import { SUBJECTS, toDateString } from './records.ts'
 import type { StudyRecord } from './records.ts'
@@ -53,17 +52,7 @@ export function deleteRecord(id: string): StudyRecord[] {
 function isGoal(value: unknown): value is Goal {
   if (typeof value !== 'object' || value === null) return false
   const g = value as Partial<Goal>
-  return (
-    typeof g.title === 'string' &&
-    typeof g.minutes === 'number' &&
-    g.minutes >= MIN_GOAL_MINUTES &&
-    g.minutes <= MAX_GOAL_MINUTES &&
-    g.minutes % GOAL_STEP === 0 &&
-    Array.isArray(g.subjects) &&
-    g.subjects.length > 0 &&
-    g.subjects.every((id) => SUBJECTS.some((s) => s.id === id)) &&
-    typeof g.startDate === 'string'
-  )
+  return typeof g.title === 'string' && typeof g.startDate === 'string'
 }
 
 // 保存されている目標を読む。まだ無ければ null。壊れていたらエラーにする。

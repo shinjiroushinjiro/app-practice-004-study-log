@@ -29,36 +29,22 @@ test('目標を決めると「今日」に出て、開き直しても残る', ()
   expect(screen.getByRole('button', { name: '決める' })).toBeDisabled()
 
   typeTitle('  漢字をがんばる  ')
-  press('5分ふやす')
   press('決める')
 
-  expect(loadGoal()).toEqual({
-    title: '漢字をがんばる',
-    minutes: 10,
-    subjects: ['kokugo', 'sansu', 'eigo', 'rika', 'shakai'],
-    startDate: '2026-01-15',
-  })
+  expect(loadGoal()).toEqual({ title: '漢字をがんばる', startDate: '2026-01-15' })
   unmount()
   render(<App />)
   expect(screen.getByRole('button', { name: '漢字をがんばる' })).toBeInTheDocument()
 })
 
 test('決め直しても、最初に決めた日は変わらない', () => {
-  saveGoal({ title: '前の目標', minutes: 5, subjects: ['sansu'] })
+  saveGoal({ title: '前の目標' })
   vi.setSystemTime(new Date(2026, 0, 20, 18, 0))
   render(<App />)
   press('前の目標')
   typeTitle('次の目標')
   press('決める')
   expect(loadGoal()).toMatchObject({ title: '次の目標', startDate: '2026-01-15' })
-})
-
-test('分は 5〜60 分の外に出ず、教科は 1 つ残る', () => {
-  saveGoal({ title: '目標', minutes: 60, subjects: ['sansu'] })
-  render(<App />)
-  press('目標')
-  expect(screen.getByRole('button', { name: '5分ふやす' })).toBeDisabled()
-  expect(screen.getByRole('checkbox', { name: '算数' })).toBeDisabled()
 })
 
 test('「もどる」では保存しない', () => {
