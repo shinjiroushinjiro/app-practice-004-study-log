@@ -53,6 +53,16 @@ function Shape({ kind }: { kind: FlowerKind }) {
   }
 }
 
+// 中心が 0,0、幅と高さが 100 の花。大きな絵の中に置くときにも使う
+export function FlowerArt({ kind }: { kind: FlowerKind }) {
+  return (
+    <>
+      <Shape kind={kind} />
+      {kind !== 'rika' && <circle r={9} fill="#fff3b0" stroke="#333" strokeWidth={2} />}
+    </>
+  )
+}
+
 type Props = {
   kind: FlowerKind
   size?: number
@@ -68,8 +78,7 @@ export default function Flower({ kind, size = 40 }: Props) {
       role="img"
       aria-label={flowerName(kind)}
     >
-      <Shape kind={kind} />
-      {kind !== 'rika' && <circle r={9} fill="#fff3b0" stroke="#333" strokeWidth={2} />}
+      <FlowerArt kind={kind} />
     </svg>
   )
 }

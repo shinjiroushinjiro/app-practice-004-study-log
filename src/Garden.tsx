@@ -1,0 +1,119 @@
+// 「花畑」の画面。見るだけで、押す操作は無い。絵は仮のもの。
+import { FlowerArt } from './Flower.tsx'
+import { MAX_TREE_STAGE, allFlowers, flowerSpots, recordedDates, scenery, treeStage } from './garden.ts'
+import type { DailyGoals } from './goals.ts'
+import type { StudyRecord } from './records.ts'
+
+const HORIZON = 120 // 空と地面の境目（高さ 480 の上から 4 分の 1）
+
+const TREE_SCALE = [0.55, 0.75, 0.95, 1.15]
+const FRUITS = [0, 2, 5, 9]
+// 実を付ける場所（木の葉の中）
+const FRUIT_SPOTS = [
+  [-10, -42],
+  [12, -52],
+  [0, -62],
+  [-16, -56],
+  [16, -38],
+  [2, -34],
+  [-6, -52],
+  [8, -66],
+  [-18, -34],
+]
+
+// x, y は幹の根元
+function Tree({ x, y, stage }: { x: number; y: number; stage: number }) {
+  return (
+    <g className="tree" transform={`translate(${x} ${y}) scale(${TREE_SCALE[stage]})`}>
+      <rect x={-5} y={-28} width={10} height={28} fill="#8d5a34" />
+      <circle cx={0} cy={-48} r={28} fill="#3e8e41" stroke="#2e6b31" strokeWidth={2} />
+      {FRUIT_SPOTS.slice(0, FRUITS[stage]).map(([cx, cy], i) => (
+        <circle key={i} cx={cx} cy={cy} r={4} fill="#d32f2f" />
+      ))}
+    </g>
+  )
+}
+
+// 雲を置く場所
+const CLOUD_SPOTS = [
+  [50, 30],
+  [260, 45],
+  [150, 22],
+  [320, 20],
+  [100, 62],
+  [205, 70],
+]
+
+function Cloud({ x, y, color }: { x: number; y: number; color: string }) {
+  return (
+    <g className="cloud" fill={color}>
+      <ellipse cx={x} cy={y} rx={34} ry={13} />
+      <ellipse cx={x - 12} cy={y - 8} rx={18} ry={12} />
+      <ellipse cx={x + 10} cy={y - 10} rx={20} ry={14} />
+    </g>
+  )
+}
+
+type Props = {
+  records: StudyRecord[]
+  goals: DailyGoals
+  today: string
+}
+
+export default function Garden({ records, goals, today }: Props) {
+  const flowers = allFlowers(goals, records)
+  const view = scenery(flowers.length)
+  const stage = treeStage(records, today)
+  // 目標ができた回数（特別な花は、回数に入れない）
+  const achieved = flowers.filter((kind) => kind !== 'special').length
+  const label =
+    view.backTrees > 0
+      ? `花畑。花が${flowers.length}輪。木の大きさは${MAX_TREE_STAGE + 1}段階の${stage + 1}`
+      : `花畑。花が${flowers.length}輪`
+
+  return (
+    <section>
+      <h2 className="screen-title">花畑</h2>
+      <svg className="garden" viewBox="0 0 360 480" role="img" aria-label={label}>
+        <rect width={360} height={480} fill={view.grass === 'all' ? '#9ccc65' : '#a1795a'} />
+        {view.grass === 'patch' && <ellipse cx={180} cy={300} rx={110} ry={85} fill="#9ccc65" />}
+
+        {view.sky !== 'none' && (
+          <rect width={360} height={HORIZON} fill={view.sky === 'overcast' ? '#cfd8dc' : '#b3e5fc'} />
+        )}
+        {view.sun && <circle cx={308} cy={42} r={22} fill="#ffca28" />}
+        {CLOUD_SPOTS.slice(0, view.clouds).map(([x, y], i) => (
+          <Cloud key={i} x={x} y={y} color={view.sky === 'overcast' ? '#90a4ae' : '#fff'} />
+        ))}
+
+        {/* 奥の木。2 列目は手前に、半分ずらして並べる */}
+        {Array.from({ length: view.backTrees }, (_, i) => (
+          <Tree key={i} x={view.backTrees === 4 ? 45 + i * 90 : 20 + i * 40} y={HORIZON + 8} stage={stage} />
+        ))}
+        {view.secondRow &&
+          Array.from({ length: 8 }, (_, i) => (
+            <Tree key={i} x={40 + i * 40} y={HORIZON + 24} stage={stage} />
+          ))}
+
+        {/* 手前の花が奥の花に重なるように、上から順に描く */}
+        {flowerSpots(flowers.length)
+          .sort((a, b) => a.y - b.y)
+          .map(({ index, x, y, size }) => (
+            <g key={index} className="garden-flower" transform={`translate(${x} ${y}) scale(${size / 100})`}>
+              <FlowerArt kind={flowers[index]} />
+            </g>
+          ))}
+
+        {view.frontTrees &&
+          [20, 340].map((x) => <Tree key={x} x={x} y={476} stage={stage} />)}
+      </svg>
+
+      <p className="summary">
+        {flowers.length === 0 ? '目標ができると、花が咲くよ。' : `花 ${flowers.length}輪`}
+      </p>
+      <p className="garden-note">
+        目標ができた回数 {achieved}回・記録した日 {recordedDates(records).length}日
+      </p>
+    </section>
+  )
+}
