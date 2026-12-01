@@ -108,6 +108,12 @@ export function weekDates(date: string): string[] {
   )
 }
 
+// 曜日の下に出す日付。月曜と毎月 1 日は「12/1」、ほかは日だけ（「2」）
+export function dayLabel(date: string, isMonday: boolean): string {
+  const [, month, day] = date.split('-').map(Number)
+  return isMonday || day === 1 ? `${month}/${day}` : `${day}`
+}
+
 // 記録の分を全部足す
 export function totalMinutes(records: StudyRecord[]): number {
   return records.reduce((sum, r) => sum + r.minutes, 0)

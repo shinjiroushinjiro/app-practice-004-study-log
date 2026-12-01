@@ -6,6 +6,7 @@ import WeekFlowers from './WeekFlowers.tsx'
 import type { DailyGoals } from './goals.ts'
 import {
   dayBefore,
+  dayLabel,
   recordsIn,
   subjectOf,
   toDateString,
@@ -84,6 +85,7 @@ export default function WeekSummary({ records, goals }: Props) {
               />
             </div>
             {WEEKDAYS[i]}
+            <small className="date">{dayLabel(dates[i], i === 0)}</small>
           </li>
         ))}
       </ol>

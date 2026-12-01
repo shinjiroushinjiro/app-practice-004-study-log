@@ -1206,3 +1206,12 @@ main > .report + .primary {
 .timer > .timer-stop {
   box-shadow: 0 4px 0 #8a3431;
 }
+
+/* 曜日の下の日付。小さく、曜日の下に 1 行 */
+.date {
+  display: block;
+  color: #555;
+  font-size: 0.75em;
+  font-weight: normal;
+  white-space: nowrap;
+}
