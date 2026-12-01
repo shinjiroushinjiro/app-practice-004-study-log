@@ -1,11 +1,14 @@
 // 目標ができたときのポップアップ。1 回の記録でできた目標を、まとめて出す。
 import { useEffect, useRef } from 'react'
+import Flower from './Flower.tsx'
+import type { FlowerKind } from './flowers.ts'
 import { formatDate } from './records.ts'
 
 export type Cleared = {
   date: string // どの日の目標か
   texts: string[] // できた目標の文
   allDone: boolean // 3 つともできたか
+  flowers: FlowerKind[] // 今回咲いた花
 }
 
 type Props = {
@@ -36,6 +39,11 @@ export default function ClearedPopup({ cleared, today, onClose }: Props) {
         ))}
       </ul>
       {cleared.allDone && <p className="summary">3つともできた！</p>}
+      <p className="flowers">
+        {cleared.flowers.map((kind, i) => (
+          <Flower key={i} kind={kind} size={56} />
+        ))}
+      </p>
       <button type="button" className="primary" onClick={onClose}>
         とじる
       </button>
