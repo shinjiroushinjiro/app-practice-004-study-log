@@ -1,10 +1,13 @@
 // 教科ごとの時間の横の棒。「1週間」と「まとめの紙」で使う。
 // 色が分からなくても読めるように、教科名と分の数字を添える。
-import { SUBJECTS, totalMinutes } from './records.ts'
+import { totalMinutes } from './records.ts'
 import type { StudyRecord } from './records.ts'
+import { useSubjects } from './useSubjects.ts'
 
 export default function SubjectBars({ records }: { records: StudyRecord[] }) {
-  const subjects = SUBJECTS.map((s) => ({
+  const { shown } = useSubjects()
+  // 非表示の項目も、記録があれば出す
+  const subjects = shown(records.map((r) => r.subject)).map((s) => ({
     ...s,
     minutes: totalMinutes(records.filter((r) => r.subject === s.id)),
   }))

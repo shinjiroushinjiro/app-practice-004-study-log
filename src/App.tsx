@@ -7,15 +7,18 @@ import Garden from './Garden.tsx'
 import type { Cleared } from './ClearedPopup.tsx'
 import GoalForm from './GoalForm.tsx'
 import GoalSettingsForm from './GoalSettingsForm.tsx'
+import ParentSettings from './ParentSettings.tsx'
 import RecordList from './RecordList.tsx'
 import ReportSheet from './ReportSheet.tsx'
 import Timer from './Timer.tsx'
 import TodayGoal from './TodayGoal.tsx'
 import WeekSummary from './WeekSummary.tsx'
+import { DEFAULT_DISPLAY } from './display.ts'
+import type { DisplaySettings } from './display.ts'
 import { flowersOf } from './flowers.ts'
-import { createDailyGoal, judgeGoals, newlyDone } from './goals.ts'
+import { createDailyGoal, judgeGoals, newlyDone, settingsFor } from './goals.ts'
 import type { DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
-import { formatDate, recordsIn, subjectOf, toDateString } from './records.ts'
+import { formatDate, recordsIn, subjectName, toDateString } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
 import type { TimerState } from './timer.ts'
 import {
@@ -24,17 +27,20 @@ import {
   deleteRecord,
   ensureDailyGoals,
   loadDailyGoals,
+  loadDisplay,
   loadGoal,
   loadGoalSettings,
   loadRecords,
   loadTimer,
   replaceDailyGoal,
+  saveDisplay,
   saveGoal,
   saveGoalSettings,
   skipGoal,
   startTimer,
   stopTimer,
 } from './storage.ts'
+import { DisplayContext } from './useSubjects.ts'
 
 const LOAD_ERROR = '記録を読みこめませんでした。おうちの人か先生に知らせてね。'
 const SAVE_ERROR = '保存できませんでした。画面を開き直して、もう一度ためしてね。'
@@ -43,6 +49,7 @@ const SETTINGS_LOAD_ERROR =
   '今日の目標の設定を読みこめませんでした。おうちの人か先生に知らせてね。'
 const DAILY_LOAD_ERROR = '今日の目標を読みこめませんでした。おうちの人か先生に知らせてね。'
 
+const DISPLAY_LOAD_ERROR = '表示の設定を読みこめませんでした。おうちの人か先生に知らせてね。'
 const TIMER_DONE_ELSEWHERE = 'この計測は、別の画面で記録か取り消しが済んでいます。'
 const TIMER_LOAD_ERROR = 'はかっている時間を読みこめませんでした。おうちの人か先生に知らせてね。'
 
@@ -74,6 +81,17 @@ function readTimer(): TimerData {
     return { timer: loadTimer(), broken: false, error: '' }
   } catch {
     return { timer: null, broken: true, error: TIMER_LOAD_ERROR }
+  }
+}
+
+type DisplayData = { display: DisplaySettings; broken: boolean; error: string }
+
+// 読めないときは、最初の内容で表示する（保存はしない）
+function readDisplay(): DisplayData {
+  try {
+    return { display: loadDisplay(), broken: false, error: '' }
+  } catch {
+    return { display: DEFAULT_DISPLAY, broken: true, error: DISPLAY_LOAD_ERROR }
   }
 }
 
@@ -131,7 +149,7 @@ function useToday(): string {
   return today
 }
 
-type Screen = 'today' | 'add' | 'week' | 'report' | 'garden' | 'goal' | 'goal-settings'
+type Screen = 'today' | 'add' | 'week' | 'report' | 'garden' | 'goal' | 'goal-settings' | 'parents'
 
 // 下のタブ。「花畑」は一番右
 const TABS: { screen: Screen; label: string }[] = [
@@ -147,12 +165,22 @@ export default function App() {
   const [goalData, setGoalData] = useState(readGoal)
   const [settingsData, setSettingsData] = useState(readSettings)
   const [timerData, setTimerData] = useState(readTimer)
+  const [displayData, setDisplayData] = useState(readDisplay)
+  const { display } = displayData
   // 「目標を決める」と「今日」に出す知らせ。画面を移ると消す
   const [notice, setNotice] = useState('')
   const today = useToday()
+  // 目標を作るのに使う設定。どちらかが読めないときは null（目標を作らない）
+  const goalChoices = useMemo(
+    () =>
+      settingsData.settings && !displayData.broken
+        ? settingsFor(settingsData.settings, displayData.display.visible)
+        : null,
+    [settingsData, displayData],
+  )
   const dailyData = useMemo(
-    () => prepareDaily(today, data, goalData.goal, settingsData.settings),
-    [today, data, goalData, settingsData],
+    () => prepareDaily(today, data, goalData.goal, goalChoices),
+    [today, data, goalData, goalChoices],
   )
 
   const todayGoal = dailyData.goals?.[today]
@@ -166,6 +194,7 @@ export default function App() {
       setGoalData(readGoal())
       setSettingsData(readSettings())
       setTimerData(readTimer())
+      setDisplayData(readDisplay())
     }
     window.addEventListener('storage', reload)
     return () => window.removeEventListener('storage', reload)
@@ -178,6 +207,7 @@ export default function App() {
     setData(clear)
     setGoalData(clear)
     setSettingsData(clear)
+    setDisplayData(clear)
     setNotice('')
     setScreen(next)
   }
@@ -203,13 +233,13 @@ export default function App() {
 
     // あとから入力した日は、まだ目標が無いことがあるので、ここで用意する
     const next = { records, broken: false, error: '' }
-    const { goals } = prepareDaily(today, next, goalData.goal, settingsData.settings)
+    const { goals } = prepareDaily(today, next, goalData.goal, goalChoices)
     const goal = goals?.[record.date]
     if (!goal) return true
 
     const after = recordsIn(records, [record.date])
     const before = after.filter((r) => r.id !== record.id)
-    const texts = newlyDone(goal, before, after)
+    const texts = newlyDone(goal, before, after, display.mathName)
     if (texts.length > 0) {
       const allDone = judgeGoals(goal, after).every((g) => g.done)
       // 前からあった花を除いた残りが、今回咲いた花
@@ -248,13 +278,22 @@ export default function App() {
     setNotice(
       saved
         ? TIMER_DONE_ELSEWHERE
-        : `記録しました（${formatDate(record.date)} ${subjectOf(record.subject).label} ${record.minutes}分）`,
+        : `記録しました（${formatDate(record.date)} ${subjectName(record.subject, display.mathName)} ${record.minutes}分）`,
     )
   }
 
   function discardMeasured(startedAt: string) {
     if (!window.confirm('はかった時間を、記録しないで消しますか？')) return
     changeTimer(() => clearTimer(startedAt))
+  }
+
+  function changeDisplay(next: DisplaySettings) {
+    try {
+      setDisplayData({ display: saveDisplay(next), broken: false, error: '' })
+    } catch {
+      const now = readDisplay()
+      setDisplayData(now.broken ? now : { ...now, error: SAVE_ERROR })
+    }
   }
 
   function skip(index: number) {
@@ -281,6 +320,7 @@ export default function App() {
   // 初日（大きい目標を決めた日）で、まだ 1 つも達成していなければ、
   // 設定の変更を今日の目標にも使う
   const canRemake =
+    !displayData.broken &&
     goalData.goal?.startDate === today &&
     todayGoal !== undefined &&
     !data.broken &&
@@ -290,7 +330,7 @@ export default function App() {
   function decideSettings(settings: GoalSettings) {
     try {
       const saved = saveGoalSettings(settings)
-      if (canRemake) replaceDailyGoal(today, createDailyGoal(saved))
+      if (canRemake) replaceDailyGoal(today, createDailyGoal(settingsFor(saved, display.visible)))
       setSettingsData({ settings: saved, error: '' })
       setNotice('今日の目標の設定を決めました。')
       setScreen('goal')
@@ -301,184 +341,205 @@ export default function App() {
   }
 
   return (
-    <main>
-      <h1>勉強きろく</h1>
-      {data.error && (
-        <p role="alert" className="error">
-          {data.error}
-        </p>
-      )}
+    <DisplayContext value={display}>
+      <main>
+        <h1>勉強きろく</h1>
+        {data.error && (
+          <p role="alert" className="error">
+            {data.error}
+          </p>
+        )}
 
-      {goalData.error && (
-        <p role="alert" className="error">
-          {goalData.error}
-        </p>
-      )}
+        {goalData.error && (
+          <p role="alert" className="error">
+            {goalData.error}
+          </p>
+        )}
 
-      {settingsData.error && (
-        <p role="alert" className="error">
-          {settingsData.error}
-        </p>
-      )}
+        {settingsData.error && (
+          <p role="alert" className="error">
+            {settingsData.error}
+          </p>
+        )}
 
-      {dailyData.error && (
-        <p role="alert" className="error">
-          {dailyData.error}
-        </p>
-      )}
+        {dailyData.error && (
+          <p role="alert" className="error">
+            {dailyData.error}
+          </p>
+        )}
 
-      {timerData.error && (
-        <p role="alert" className="error">
-          {timerData.error}
-        </p>
-      )}
+        {timerData.error && (
+          <p role="alert" className="error">
+            {timerData.error}
+          </p>
+        )}
 
-      {screen === 'today' && (
-        <>
-          {!goalData.broken && (
-            <button type="button" className="big-goal" onClick={() => go('goal')}>
-              <span>{goalData.goal?.title ?? '目標を決める。ここを押してね！'}</span>
-              <span aria-hidden="true">&gt;</span>
-            </button>
-          )}
-          {/* 記録が読めないときは、「0/3」のように見せない */}
-          {todayGoal && !data.broken && !goalData.broken && (
-            <TodayGoal
-              goal={todayGoal}
-              records={recordsIn(data.records, [today])}
-              onSkip={skip}
-            />
-          )}
-          <output>{notice}</output>
-          {/* 記録か計測が読めないときは、はかれないようにする */}
-          {!data.broken && !timerData.broken && (
-            <Timer
-              timer={timerData.timer}
-              onStart={(subject: SubjectId) => {
-                setNotice('')
-                changeTimer(() => startTimer(subject))
-              }}
-              onStop={(startedAt) => changeTimer(() => stopTimer(startedAt))}
-              onSave={saveMeasured}
-              onDiscard={discardMeasured}
-            />
-          )}
-          <button type="button" onClick={() => go('add')}>
-            あとから入力
-          </button>
-          {todayFlowers.length > 0 && (
-            <section className="today-flowers" aria-label="今日咲いた花">
-              <h2>今日咲いた花</h2>
-              <p className="flowers">
-                {todayFlowers.map((kind, i) => (
-                  <Flower key={i} kind={kind} size={64} />
-                ))}
-              </p>
-            </section>
-          )}
-        </>
-      )}
+        {displayData.error && (
+          <p role="alert" className="error">
+            {displayData.error}
+          </p>
+        )}
 
-      {screen === 'goal' && (
-        <>
-          <button type="button" onClick={() => go('today')}>
-            もどる
-          </button>
-          <h2 className="screen-title">目標を決める</h2>
-          {!goalData.broken && (
-            <GoalForm
-              // 別のタブで目標が変わったら、入力欄を作り直す（古い内容で上書きしないため）
-              key={goalData.goal?.title ?? ''}
-              goal={goalData.goal}
-              onSave={decideGoal}
-              onOpenSettings={() => go('goal-settings')}
-            />
-          )}
-          <output>{notice}</output>
-        </>
-      )}
-
-      {screen === 'goal-settings' && (
-        <>
-          <button type="button" onClick={() => go('goal')}>
-            もどる
-          </button>
-          <h2 className="screen-title">今日の目標の設定</h2>
-          {settingsData.settings && (
-            <GoalSettingsForm
-              key={JSON.stringify(settingsData.settings)}
-              settings={settingsData.settings}
-              appliesToday={canRemake}
-              onSave={decideSettings}
-            />
-          )}
-        </>
-      )}
-
-      {/* 読めないときは、「0分」のように見せない */}
-      {screen === 'week' && !data.broken && (
-        <WeekSummary records={data.records} goals={dailyData.goals} />
-      )}
-
-      {/* 記録が読めないときは、「0分」の紙を作らない */}
-      {screen === 'report' && !data.broken && (
-        <ReportSheet
-          title={goalData.goal?.title ?? null}
-          titleBroken={goalData.broken}
-          records={data.records}
-          goals={dailyData.goals}
-          today={today}
-        />
-      )}
-
-      {screen === 'add' && (
-        <>
-          <button type="button" onClick={() => go('today')}>
-            もどる
-          </button>
-          {/* 読めないときは、「記録が無い」ように見せず、入力も出さない */}
-          {!data.broken && (
-            <>
-              <AddRecord onAdd={add} />
-              <RecordList
-                records={data.records}
-                onDelete={(id) => change(() => deleteRecord(id))}
+        {screen === 'today' && (
+          <>
+            {!goalData.broken && (
+              <button type="button" className="big-goal" onClick={() => go('goal')}>
+                <span>{goalData.goal?.title ?? '目標を決める。ここを押してね！'}</span>
+                <span aria-hidden="true">&gt;</span>
+              </button>
+            )}
+            {/* 記録が読めないときは、「0/3」のように見せない */}
+            {todayGoal && !data.broken && !goalData.broken && (
+              <TodayGoal
+                goal={todayGoal}
+                records={recordsIn(data.records, [today])}
+                onSkip={skip}
               />
-            </>
-          )}
-        </>
-      )}
-
-      {cleared && (
-        <ClearedPopup cleared={cleared} today={today} onClose={() => setCleared(null)} />
-      )}
-
-      {/* 読めないときは、花が無いように見せない */}
-      {screen === 'garden' && !data.broken && dailyData.goals && (
-        <Garden records={data.records} goals={dailyData.goals} today={today} />
-      )}
-      {screen === 'garden' && (data.broken || !dailyData.goals) && (
-        <>
-          <h2 className="screen-title">花畑</h2>
-          <p>今は花畑を出せません。</p>
-        </>
-      )}
-
-      {/* 入力中は出さない。日付の「今日」ボタンと、タブの「今日」を押しまちがえないため */}
-      {TABS.some((tab) => tab.screen === screen) && (
-        <nav className="tabs">
-          {TABS.map((tab) => (
-            <button
-              key={tab.screen}
-              type="button"
-              aria-current={screen === tab.screen ? 'page' : undefined}
-              onClick={() => go(tab.screen)}
-            >
-              {tab.label}
+            )}
+            <output>{notice}</output>
+            {/* 記録か計測が読めないときは、はかれないようにする */}
+            {!data.broken && !timerData.broken && (
+              <Timer
+                timer={timerData.timer}
+                onStart={(subject: SubjectId) => {
+                  setNotice('')
+                  changeTimer(() => startTimer(subject))
+                }}
+                onStop={(startedAt) => changeTimer(() => stopTimer(startedAt))}
+                onSave={saveMeasured}
+                onDiscard={discardMeasured}
+              />
+            )}
+            <button type="button" onClick={() => go('add')}>
+              あとから入力
             </button>
-          ))}
-        </nav>
-      )}
-    </main>
+            {todayFlowers.length > 0 && (
+              <section className="today-flowers" aria-label="今日咲いた花">
+                <h2>今日咲いた花</h2>
+                <p className="flowers">
+                  {todayFlowers.map((kind, i) => (
+                    <Flower key={i} kind={kind} size={64} />
+                  ))}
+                </p>
+              </section>
+            )}
+          </>
+        )}
+
+        {screen === 'goal' && (
+          <>
+            <button type="button" onClick={() => go('today')}>
+              もどる
+            </button>
+            <h2 className="screen-title">目標を決める</h2>
+            {!goalData.broken && (
+              <GoalForm
+                // 別のタブで目標が変わったら、入力欄を作り直す（古い内容で上書きしないため）
+                key={goalData.goal?.title ?? ''}
+                goal={goalData.goal}
+                onSave={decideGoal}
+                onOpenSettings={() => go('goal-settings')}
+              />
+            )}
+            <output>{notice}</output>
+          </>
+        )}
+
+        {screen === 'goal-settings' && (
+          <>
+            <button type="button" onClick={() => go('goal')}>
+              もどる
+            </button>
+            <h2 className="screen-title">今日の目標の設定</h2>
+            {settingsData.settings && (
+              <GoalSettingsForm
+                key={JSON.stringify([settingsData.settings, display.visible])}
+                settings={settingsData.settings}
+                appliesToday={canRemake}
+                onSave={decideSettings}
+              />
+            )}
+          </>
+        )}
+
+        {/* 読めないときは、「0分」のように見せない */}
+        {screen === 'week' && !data.broken && (
+          <WeekSummary records={data.records} goals={dailyData.goals} />
+        )}
+
+        {/* 記録が読めないときは、「0分」の紙を作らない */}
+        {screen === 'report' && !data.broken && (
+          <ReportSheet
+            title={goalData.goal?.title ?? null}
+            titleBroken={goalData.broken}
+            records={data.records}
+            goals={dailyData.goals}
+            today={today}
+            onOpenParents={() => go('parents')}
+          />
+        )}
+
+        {screen === 'parents' && (
+          <>
+            <button type="button" onClick={() => go('report')}>
+              もどる
+            </button>
+            <h2 className="screen-title">保護者の方へ</h2>
+            {!displayData.broken && (
+              <ParentSettings display={display} onChange={changeDisplay} />
+            )}
+          </>
+        )}
+
+        {screen === 'add' && (
+          <>
+            <button type="button" onClick={() => go('today')}>
+              もどる
+            </button>
+            {/* 読めないときは、「記録が無い」ように見せず、入力も出さない */}
+            {!data.broken && (
+              <>
+                <AddRecord onAdd={add} />
+                <RecordList
+                  records={data.records}
+                  onDelete={(id) => change(() => deleteRecord(id))}
+                />
+              </>
+            )}
+          </>
+        )}
+
+        {cleared && (
+          <ClearedPopup cleared={cleared} today={today} onClose={() => setCleared(null)} />
+        )}
+
+        {/* 読めないときは、花が無いように見せない */}
+        {screen === 'garden' && !data.broken && dailyData.goals && (
+          <Garden records={data.records} goals={dailyData.goals} today={today} />
+        )}
+        {screen === 'garden' && (data.broken || !dailyData.goals) && (
+          <>
+            <h2 className="screen-title">花畑</h2>
+            <p>今は花畑を出せません。</p>
+          </>
+        )}
+
+        {/* 入力中は出さない。日付の「今日」ボタンと、タブの「今日」を押しまちがえないため */}
+        {TABS.some((tab) => tab.screen === screen) && (
+          <nav className="tabs">
+            {TABS.map((tab) => (
+              <button
+                key={tab.screen}
+                type="button"
+                aria-current={screen === tab.screen ? 'page' : undefined}
+                onClick={() => go(tab.screen)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+        )}
+      </main>
+    </DisplayContext>
   )
 }

@@ -4,16 +4,15 @@ import type { FormEvent } from 'react'
 import {
   MAX_MEMO_LENGTH,
   MAX_MINUTES,
-  SUBJECTS,
   dayBefore,
   formatDate,
   oldestDate,
   parseDate,
   parseDuration,
-  subjectOf,
   toDateString,
 } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
+import { useSubjects } from './useSubjects.ts'
 
 const MINUTE_CHOICES = [5, 10, 15, 30]
 
@@ -53,6 +52,7 @@ type Props = {
 }
 
 export default function AddRecord({ onAdd }: Props) {
+  const { nameOf, shown } = useSubjects()
   const [subject, setSubject] = useState<SubjectId | null>(null)
   const [choice, setChoice] = useState<number | 'other' | null>(null)
   // 「他」の入力欄
@@ -137,7 +137,7 @@ export default function AddRecord({ onAdd }: Props) {
       setMessage('')
       return // 失敗したときは、選んだ内容を残す
     }
-    setMessage(`記録しました（${formatDate(date)} ${subjectOf(subject).label} ${minutes}分）`)
+    setMessage(`記録しました（${formatDate(date)} ${nameOf(subject)} ${minutes}分）`)
     // 続けて 2 回押して同じ記録が入らないように、教科と分は選び直し
     setSubject(null)
     setChoice(null)
@@ -164,7 +164,7 @@ export default function AddRecord({ onAdd }: Props) {
       <fieldset>
         <legend>教科</legend>
         <div className="choices">
-          {SUBJECTS.map((s) => (
+          {shown().map((s) => (
             <button
               key={s.id}
               type="button"
@@ -255,7 +255,7 @@ export default function AddRecord({ onAdd }: Props) {
 
       <p className="summary">
         {ready
-          ? `${formatDate(date)}の ${subjectOf(subject).label} ${minutes}分`
+          ? `${formatDate(date)}の ${nameOf(subject)} ${minutes}分`
           : subject === null || minutes === null
             ? '教科と時間をえらんでね。'
             : dateError

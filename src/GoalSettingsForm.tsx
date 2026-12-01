@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { GOAL_MINUTES } from './goals.ts'
 import type { GoalSettings } from './goals.ts'
-import { SUBJECTS } from './records.ts'
+import { useSubjects } from './useSubjects.ts'
 
 type Props = {
   settings: GoalSettings // 今の設定
@@ -17,7 +17,11 @@ function toggle<T>(list: T[], value: T): T[] {
 }
 
 export default function GoalSettingsForm({ settings, appliesToday, onSave }: Props) {
-  const [subjects, setSubjects] = useState(settings.subjects)
+  const { shown } = useSubjects()
+  const items = shown() // 表示している項目だけを選べる
+  // 非表示にした項目のチェックは、外して扱う
+  const checked = settings.subjects.filter((id) => items.some((s) => s.id === id))
+  const [subjects, setSubjects] = useState(checked)
   const [minutes, setMinutes] = useState(settings.minutes)
 
   // 足りないものを、ボタンを押す前に知らせる
@@ -28,9 +32,9 @@ export default function GoalSettingsForm({ settings, appliesToday, onSave }: Pro
   const ready = missing.length === 0
   // 決めずに「もどる」と消えるので、変えたら知らせる
   const changed =
-    subjects.length !== settings.subjects.length ||
+    subjects.length !== checked.length ||
     minutes.length !== settings.minutes.length ||
-    subjects.some((id) => !settings.subjects.includes(id)) ||
+    subjects.some((id) => !checked.includes(id)) ||
     minutes.some((m) => !settings.minutes.includes(m))
 
   function handleSubmit(event: FormEvent) {
@@ -38,7 +42,7 @@ export default function GoalSettingsForm({ settings, appliesToday, onSave }: Pro
     if (!ready) return
     // チェックした順ではなく、画面に並んでいる順で保存する
     onSave({
-      subjects: SUBJECTS.map((s) => s.id).filter((id) => subjects.includes(id)),
+      subjects: items.map((s) => s.id).filter((id) => subjects.includes(id)),
       minutes: GOAL_MINUTES.filter((m) => minutes.includes(m)),
     })
   }
@@ -48,7 +52,7 @@ export default function GoalSettingsForm({ settings, appliesToday, onSave }: Pro
       <fieldset>
         <legend>教科</legend>
         <div className="checks">
-          {SUBJECTS.map((s) => (
+          {items.map((s) => (
             <label key={s.id}>
               <input
                 type="checkbox"

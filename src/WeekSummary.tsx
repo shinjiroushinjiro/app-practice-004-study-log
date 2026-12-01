@@ -5,7 +5,6 @@ import SubjectBars from './SubjectBars.tsx'
 import WeekFlowers from './WeekFlowers.tsx'
 import type { DailyGoals } from './goals.ts'
 import {
-  SUBJECTS,
   dayBefore,
   recordsIn,
   subjectOf,
@@ -14,6 +13,7 @@ import {
   weekDates,
 } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
+import { useSubjects } from './useSubjects.ts'
 
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日']
 const ALL_COLOR = '#555'
@@ -24,6 +24,7 @@ type Props = {
 }
 
 export default function WeekSummary({ records, goals }: Props) {
+  const { nameOf, shown: shownSubjects } = useSubjects()
   // 曜日ごとのグラフで見る教科
   const [selected, setSelected] = useState<SubjectId | 'all'>('all')
   const [today, setToday] = useState(() => toDateString(new Date()))
@@ -56,7 +57,7 @@ export default function WeekSummary({ records, goals }: Props) {
     1,
     ...dates.map((date) => totalMinutes(thisWeek.filter((r) => r.date === date))),
   )
-  const shownName = selected === 'all' ? '全部' : subjectOf(selected).label
+  const shownName = selected === 'all' ? '全部' : nameOf(selected)
   const shownColor = selected === 'all' ? ALL_COLOR : subjectOf(selected).color
 
   return (
@@ -96,7 +97,7 @@ export default function WeekSummary({ records, goals }: Props) {
         >
           全部
         </button>
-        {SUBJECTS.map((s) => (
+        {shownSubjects(thisWeek.map((r) => r.subject)).map((s) => (
           <button
             key={s.id}
             type="button"

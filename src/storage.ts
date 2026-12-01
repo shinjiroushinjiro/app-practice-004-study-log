@@ -1,4 +1,6 @@
 // ブラウザの保存場所（localStorage）への読み書き。ここ以外では localStorage を触らない。
+import { DEFAULT_DISPLAY } from './display.ts'
+import type { DisplaySettings } from './display.ts'
 import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES, MAX_SKIPS, MEMO_TOPICS } from './goals.ts'
 import type { DailyGoal, DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
 import { SUBJECTS, toDateString } from './records.ts'
@@ -10,6 +12,7 @@ export const GOAL_KEY = 'study-log.goal'
 export const SETTINGS_KEY = 'study-log.goal-settings'
 export const DAILY_KEY = 'study-log.daily-goals'
 export const TIMER_KEY = 'study-log.timer'
+export const DISPLAY_KEY = 'study-log.display'
 
 function isRecord(value: unknown): value is StudyRecord {
   if (typeof value !== 'object' || value === null) return false
@@ -208,4 +211,30 @@ export function clearTimer(startedAt: string): TimerState | null {
   if (timer && timer.startedAt !== startedAt) return timer
   localStorage.removeItem(TIMER_KEY)
   return null
+}
+
+function isDisplay(value: unknown): value is DisplaySettings {
+  if (typeof value !== 'object' || value === null) return false
+  const d = value as Partial<DisplaySettings>
+  return (
+    Array.isArray(d.visible) &&
+    d.visible.length > 0 &&
+    d.visible.every((id) => SUBJECTS.some((s) => s.id === id)) &&
+    (d.mathName === '算数' || d.mathName === '数学')
+  )
+}
+
+// 表示の設定を読む。まだ変えていなければ最初の内容。壊れていたらエラーにする。
+export function loadDisplay(): DisplaySettings {
+  const text = localStorage.getItem(DISPLAY_KEY)
+  if (text === null) return DEFAULT_DISPLAY
+  const data: unknown = JSON.parse(text)
+  if (!isDisplay(data)) throw new Error('保存されている表示の設定の形がちがいます')
+  return data
+}
+
+export function saveDisplay(display: DisplaySettings): DisplaySettings {
+  loadDisplay() // 壊れた中身を、上書きして消さない
+  localStorage.setItem(DISPLAY_KEY, JSON.stringify(display))
+  return display
 }

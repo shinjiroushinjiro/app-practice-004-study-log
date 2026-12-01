@@ -8,6 +8,7 @@ import {
   toDateString,
 } from './records.ts'
 import type { StudyRecord } from './records.ts'
+import { useSubjects } from './useSubjects.ts'
 
 type Props = {
   records: StudyRecord[]
@@ -15,6 +16,7 @@ type Props = {
 }
 
 export default function RecordList({ records, onDelete }: Props) {
+  const { nameOf } = useSubjects()
   const recent = recentRecords(records)
 
   function handleDelete(record: StudyRecord, text: string) {
@@ -29,7 +31,7 @@ export default function RecordList({ records, onDelete }: Props) {
       <ul className="records">
         {recent.map((record) => {
           const subject = subjectOf(record.subject)
-          const text = `${formatDate(record.date)} ${subject.label} ${record.minutes}分`
+          const text = `${formatDate(record.date)} ${nameOf(record.subject)} ${record.minutes}分`
           return (
             <li key={record.id} style={{ borderLeftColor: subject.color }}>
               <span>
