@@ -105,7 +105,11 @@ export function TimePicker({
           />
         </div>
       )}
-      {error && <p className="error">合わせて 1〜{MAX_MINUTES} 分にしてね（分の欄は 0〜59）。</p>}
+      {error && (
+        <p className="error">
+          「時間」の欄は 0〜{MAX_MINUTES / 60}、「分」の欄は 0〜59 を入れてね。ぜんぶで 1分〜{MAX_MINUTES / 60}時間までだよ。
+        </p>
+      )}
     </fieldset>
   )
 }
