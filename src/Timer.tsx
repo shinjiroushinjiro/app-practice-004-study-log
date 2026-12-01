@@ -1,6 +1,7 @@
 // 「今日」の画面の計測。はかる前 → はかっている（一時停止もできる）→ 直して記録する。
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import type { DailyGoals } from './goals.ts'
 import {
   MAX_MEMO_LENGTH,
   MAX_MINUTES,
@@ -43,12 +44,12 @@ function SubjectButtons(props: {
 // 止めた後、記録する前に直す欄
 function Confirm({
   timer,
-  goalSubject,
+  goals,
   onSave,
   onDiscard,
 }: {
   timer: TimerState
-  goalSubject?: SubjectId
+  goals: DailyGoals | null
   onSave: (record: StudyRecord) => void
   onDiscard: () => void
 }) {
@@ -88,7 +89,8 @@ function Confirm({
         </p>
       )}
       {measured < 1 && <p className="error">1分より短い時間でした。</p>}
-      <SubjectButtons value={subject} keep={[goalSubject]} onChange={setSubject} />
+      {/* はかり始めた日の目標の教科は、非表示でも選べる */}
+      <SubjectButtons value={subject} keep={[goals?.[date]?.subject]} onChange={setSubject} />
       <label>
         勉強した分（1〜{MAX_MINUTES}）
         <input
@@ -134,7 +136,7 @@ function Confirm({
 
 type Props = {
   timer: TimerState | null
-  goalSubject?: SubjectId // 今日の目標の教科。非表示でもはかれるようにする
+  goals: DailyGoals | null // 日ごとの目標
   onStart: () => void
   onPause: (startedAt: string) => void
   onResume: (startedAt: string) => void
@@ -145,7 +147,7 @@ type Props = {
 
 export default function Timer({
   timer,
-  goalSubject,
+  goals,
   onStart,
   onPause,
   onResume,
@@ -154,6 +156,8 @@ export default function Timer({
   onDiscard,
 }: Props) {
   const [now, setNow] = useState(() => Date.now())
+  // 最後に、はかる・一時停止・つづきを押した時刻。二度押しを見分けるのに使う
+  const pressedAt = useRef(0)
   const paused = timer?.pausedAt !== undefined
   const running = timer !== null && !timer.stoppedAt && !paused
 
@@ -177,7 +181,7 @@ export default function Timer({
         <Confirm
           key={timer.startedAt}
           timer={timer}
-          goalSubject={goalSubject}
+          goals={goals}
           onSave={onSave}
           onDiscard={() => onDiscard(timer.startedAt)}
         />
@@ -191,6 +195,9 @@ export default function Timer({
             type="button"
             className="primary"
             onClick={() => {
+              // 直前の操作から 0.5 秒以内は、二度押しとみなして何もしない
+              if (Date.now() - pressedAt.current < 500) return
+              pressedAt.current = Date.now()
               if (paused) {
                 setNow(Date.now())
                 onResume(timer.startedAt)
@@ -212,6 +219,7 @@ export default function Timer({
             type="button"
             className="primary"
             onClick={() => {
+              pressedAt.current = Date.now()
               setNow(Date.now())
               onStart()
             }}

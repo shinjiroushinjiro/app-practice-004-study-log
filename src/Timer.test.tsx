@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import { elapsedSeconds, formatElapsed } from './timer.ts'
-import { TIMER_KEY, loadRecords, loadTimer } from './storage.ts'
+import { TIMER_KEY, loadRecords, loadTimer, saveDisplay, saveGoal } from './storage.ts'
 
 // 時計を固定する（架空の日付）
 beforeEach(() => {
@@ -238,4 +238,38 @@ test('一時停止中におわると、止めた時点までの時間になる',
   pass(60)
   press('おわる')
   expect(minuteInput()).toHaveValue('5')
+})
+
+test('二度押しでは、一時停止や再開にならない', () => {
+  render(<App />)
+  start()
+  press('一時停止') // 「はかる」の 2 回目が当たった場合
+  expect(screen.getByText('はかっています')).toBeInTheDocument()
+
+  pass(1)
+  press('一時停止')
+  press('つづきをはかる')
+  expect(screen.getByText('一時停止中')).toBeInTheDocument()
+})
+
+test('日をまたいだ計測は、はかり始めた日の目標の教科を選べる', () => {
+  saveDisplay({ visible: ['shakai'], mathName: '算数' })
+  saveGoal({ title: '架空の目標' })
+  render(<App />).unmount() // 1 日目の目標が「社会」になる
+  saveDisplay({ visible: ['kokugo'], mathName: '算数' })
+  const { unmount } = render(<App />)
+  start()
+  unmount()
+  vi.setSystemTime(new Date(2026, 0, 16, 0, 10))
+  render(<App />)
+  press('おわる')
+  expect(area().getByRole('button', { name: '社会' })).toBeInTheDocument()
+})
+
+test('「あとから入力」の「もどる」は、開く前の画面へ', () => {
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: '花畑' }))
+  fireEvent.click(screen.getByRole('button', { name: 'あとから入力' }))
+  fireEvent.click(screen.getByRole('button', { name: 'もどる' }))
+  expect(screen.getByRole('heading', { name: '花畑' })).toBeInTheDocument()
 })

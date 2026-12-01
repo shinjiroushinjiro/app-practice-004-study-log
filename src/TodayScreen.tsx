@@ -47,7 +47,7 @@ export default function TodayScreen({ study, notice, onNotice, go }: Props) {
       {!data.broken && !timerData.broken && (
         <Timer
           timer={timerData.timer}
-          goalSubject={todayGoal?.subject}
+          goals={study.dailyData.goals}
           onStart={() => {
             onNotice('')
             study.start()
