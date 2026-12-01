@@ -1,8 +1,10 @@
-// 「まとめの紙」の画面。塾長・保護者に渡す、今週の 1 枚。印刷して使う。
+// 「まとめの紙」の画面。塾長・保護者に渡す、1 週間分の 1 枚。印刷して使う。
+import { useState } from 'react'
 import SubjectBars from './SubjectBars.tsx'
 import WeekFlowers from './WeekFlowers.tsx'
 import type { DailyGoals } from './goals.ts'
 import {
+  dayBefore,
   formatDate,
   isLater,
   recordsIn,
@@ -27,7 +29,11 @@ type Props = {
 
 export default function ReportSheet({ title, titleBroken, records, goals, today, onOpenParents }: Props) {
   const { nameOf } = useSubjects()
-  const dates = weekDates(today)
+  // 週が明けてから印刷できるように、前の週も選べる
+  const [lastWeek, setLastWeek] = useState(false)
+  const thisDates = weekDates(today)
+  const dates = lastWeek ? weekDates(dayBefore(thisDates[0])) : thisDates
+  const weekName = lastWeek ? '前の週' : '今週'
   const week = recordsIn(records, dates)
   const later = week.filter(isLater)
   // 勉強した日の順（同じ日は入力した順）
@@ -39,6 +45,19 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
   return (
     <section className="report">
       <h2 className="screen-title">まとめの紙</h2>
+      <div className="choices two no-print">
+        {[false, true].map((last) => (
+          <button
+            key={String(last)}
+            type="button"
+            className="choice"
+            aria-pressed={lastWeek === last}
+            onClick={() => setLastWeek(last)}
+          >
+            {last ? '前の週' : '今週'}
+          </button>
+        ))}
+      </div>
       <button type="button" className="primary no-print" onClick={() => window.print()}>
         印刷する
       </button>
@@ -56,7 +75,7 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
         {titleBroken ? '（読みこめませんでした）' : (title ?? '（まだ決めていません）')}
       </p>
 
-      <h3>今週の勉強</h3>
+      <h3>{weekName}の勉強</h3>
       <p className="week-total">
         合計 <strong>{totalMinutes(week)}分</strong>
         {later.length > 0 && (
@@ -69,7 +88,7 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
 
       <h3>一言メモ</h3>
       {memos.length === 0 ? (
-        <p>今週の一言メモは、ありません。</p>
+        <p>{weekName}の一言メモは、ありません。</p>
       ) : (
         <ul className="report-memos" aria-label="一言メモ">
           {shown.map((r) => (
