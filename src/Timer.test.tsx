@@ -177,3 +177,21 @@ test('古い画面の「とめる」と「消す」は、別の計測に触れ�
   expect(localStorage.getItem(TIMER_KEY)).toBe(other)
   expect(screen.getByText('理科をはかっています')).toBeInTheDocument()
 })
+
+test('記録できて片付けに失敗したら、そう知らせて、もう一度押すと片付く', () => {
+  render(<App />)
+  start()
+  pass(5)
+  press('とめる')
+  const remove = vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+    throw new Error('消せない')
+  })
+  press('記録する')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('記録はできました')
+
+  remove.mockRestore()
+  press('記録する')
+  expect(loadRecords()).toHaveLength(1)
+  expect(loadTimer()).toBeNull()
+})

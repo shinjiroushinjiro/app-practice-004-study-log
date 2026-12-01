@@ -43,12 +43,17 @@ export default function GoalSettingsForm({ settings, appliesToday, onSave }: Pro
   function handleSubmit(event: FormEvent) {
     event.preventDefault() // ページの読み直しを止める
     if (!ready) return
+    const touched =
+      subjects.length !== checked.length || subjects.some((id) => !checked.includes(id))
     // チェックした順ではなく、画面に並んでいる順で保存する
     onSave({
       // 非表示の項目のチェックは、そのまま残す（再表示したときに戻るように）
-      subjects: SUBJECTS.map((s) => s.id).filter((id) =>
-        items.some((s) => s.id === id) ? subjects.includes(id) : settings.subjects.includes(id),
-      ),
+      // 教科のチェックを触っていなければ、元のまま（自動で付けて見せた分は保存しない）
+      subjects: !touched
+        ? settings.subjects
+        : SUBJECTS.map((s) => s.id).filter((id) =>
+            items.some((s) => s.id === id) ? subjects.includes(id) : settings.subjects.includes(id),
+          ),
       minutes: GOAL_MINUTES.filter((m) => minutes.includes(m)),
     })
   }

@@ -15,7 +15,7 @@ import { useSubjects } from './useSubjects.ts'
 
 function SubjectButtons(props: {
   value: SubjectId | null
-  keep?: SubjectId // 非表示でも出す教科
+  keep: (SubjectId | undefined)[] // 非表示でも出す教科
   onChange: (id: SubjectId) => void
 }) {
   const { shown } = useSubjects()
@@ -23,7 +23,7 @@ function SubjectButtons(props: {
     <fieldset>
       <legend>教科</legend>
       <div className="choices">
-        {shown([props.value, props.keep].filter((id): id is SubjectId => !!id)).map((s) => (
+        {shown([props.value, ...props.keep].filter((id): id is SubjectId => !!id)).map((s) => (
           <button
             key={s.id}
             type="button"
@@ -43,10 +43,12 @@ function SubjectButtons(props: {
 // 止めた後、記録する前に直す欄
 function Confirm({
   timer,
+  goalSubject,
   onSave,
   onDiscard,
 }: {
   timer: TimerState
+  goalSubject?: SubjectId
   onSave: (record: StudyRecord) => void
   onDiscard: () => void
 }) {
@@ -85,7 +87,7 @@ function Confirm({
         </p>
       )}
       {measured < 1 && <p className="error">1分より短い時間でした。</p>}
-      <SubjectButtons value={subject} keep={timer.subject} onChange={setSubject} />
+      <SubjectButtons value={subject} keep={[timer.subject, goalSubject]} onChange={setSubject} />
       <label>
         勉強した分（1〜{MAX_MINUTES}）
         <input
@@ -162,6 +164,7 @@ export default function Timer({ timer, goalSubject, onStart, onStop, onSave, onD
         <Confirm
           key={timer.startedAt}
           timer={timer}
+          goalSubject={goalSubject}
           onSave={onSave}
           onDiscard={() => onDiscard(timer.startedAt)}
         />
@@ -177,7 +180,7 @@ export default function Timer({ timer, goalSubject, onStart, onStop, onSave, onD
         </>
       ) : (
         <>
-          <SubjectButtons value={subject} keep={goalSubject} onChange={setSubject} />
+          <SubjectButtons value={subject} keep={[goalSubject]} onChange={setSubject} />
           <p className="timer-time">00:00</p>
           <button
             type="button"

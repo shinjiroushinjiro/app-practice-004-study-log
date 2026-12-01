@@ -11,6 +11,7 @@ import {
   loadRecords,
   saveDisplay,
   saveGoal,
+  saveGoalSettings,
 } from './storage.ts'
 
 // 時計を固定する（架空の日付）
@@ -177,4 +178,37 @@ test('チェックした教科が全部非表示なら、表示中の全部に�
   press(/今日の目標の設定/)
   expect(screen.getByRole('checkbox', { name: 'テスト' })).toBeChecked()
   expect(screen.getByRole('checkbox', { name: 'その他' })).toBeChecked()
+})
+
+test('全部非表示のまま時間だけ変えても、教科の選び方は変わらない', () => {
+  saveGoalSettings({ subjects: ['rika'], minutes: [5] })
+  saveDisplay({ visible: ['kokugo', 'sansu'], mathName: '算数' })
+  render(<App />)
+  press(/目標を決める/)
+  press(/今日の目標の設定/)
+  check('30分')
+  press('決める')
+  expect(loadGoalSettings()).toEqual({ subjects: ['rika'], minutes: [5, 30] })
+})
+
+test('大きい目標を決めた後の「今日」に、前の知らせを残さない', () => {
+  render(<App />)
+  press(/目標を決める/)
+  press(/今日の目標の設定/)
+  press('決める')
+  fireEvent.change(screen.getByLabelText(/大きい目標/), { target: { value: '架空の目標' } })
+  press('決める')
+  expect(screen.queryByText(/設定を決めました/)).not.toBeInTheDocument()
+})
+
+test('非表示の目標の教科は、はかった後の確認欄でも選べる', () => {
+  saveDisplay({ visible: ['rika'], mathName: '算数' })
+  saveGoal({ title: '架空の目標' })
+  render(<App />).unmount()
+  saveDisplay({ visible: ['kokugo'], mathName: '算数' })
+  render(<App />)
+  press('国語')
+  press('はかる')
+  press('とめる')
+  expect(screen.getByRole('button', { name: '理科' })).toBeInTheDocument()
 })
