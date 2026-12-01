@@ -2,7 +2,7 @@
 import Flower from './Flower.tsx'
 import { flowersOf } from './flowers.ts'
 import type { DailyGoals } from './goals.ts'
-import { recordsIn } from './records.ts'
+import { dayLabel, recordsIn } from './records.ts'
 import type { StudyRecord } from './records.ts'
 
 type Props = {
@@ -20,6 +20,7 @@ export default function WeekFlowers({ dates, weekdays, records, goals }: Props) 
         {dates.map((date, i) => (
           <li key={date} aria-label={`${weekdays[i]}曜日の花`}>
             <span>{weekdays[i]}</span>
+            <small className="date">{dayLabel(date, i === 0)}</small>
             {flowersOf(goals[date], recordsIn(records, [date])).map((kind, n) => (
               <Flower key={n} kind={kind} size={36} />
             ))}
