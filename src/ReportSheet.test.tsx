@@ -88,3 +88,15 @@ test('目標や花が読めないときは、紙にそう書く', () => {
   expect(screen.queryByText('（まだ決めていません）')).not.toBeInTheDocument()
   expect(screen.getByText('この週の花は、読みこめませんでした。')).toBeInTheDocument()
 })
+
+test('前の週に切り替えて、印刷できる', () => {
+  add('sansu', 10, '2026-01-13', '今週のメモ')
+  add('rika', 30, '2026-01-11', '前の週のメモ')
+  open()
+  fireEvent.click(screen.getByRole('button', { name: '前の週' }))
+
+  expect(screen.getByText('1月5日〜1月11日')).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '前の週の勉強' })).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: '一言メモ' })).toHaveTextContent('前の週のメモ')
+  expect(screen.queryByText(/今週のメモ/)).not.toBeInTheDocument()
+})

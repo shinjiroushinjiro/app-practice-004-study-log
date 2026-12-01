@@ -565,3 +565,8 @@ main:has(.tabs) {
   border-radius: 8px;
   font-weight: bold;
 }
+
+.choices.two {
+  grid-template-columns: repeat(2, 1fr);
+  margin-bottom: 8px;
+}
