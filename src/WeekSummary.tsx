@@ -1,6 +1,8 @@
 // 「1週間」の画面。合計 → 教科ごと → 曜日ごと → 切り替えボタン。
 // 数字の計算は records.ts にある。ここは見せ方だけ。
 import { useEffect, useState } from 'react'
+import WeekFlowers from './WeekFlowers.tsx'
+import type { DailyGoals } from './goals.ts'
 import {
   SUBJECTS,
   dayBefore,
@@ -17,9 +19,10 @@ const ALL_COLOR = '#555'
 
 type Props = {
   records: StudyRecord[]
+  goals?: DailyGoals // 日ごとの目標。花を出すのに使う
 }
 
-export default function WeekSummary({ records }: Props) {
+export default function WeekSummary({ records, goals = {} }: Props) {
   // 曜日ごとのグラフで見る教科
   const [selected, setSelected] = useState<SubjectId | 'all'>('all')
   const [today, setToday] = useState(() => toDateString(new Date()))
@@ -125,6 +128,8 @@ export default function WeekSummary({ records }: Props) {
           </button>
         ))}
       </div>
+
+      <WeekFlowers dates={dates} weekdays={WEEKDAYS} records={records} goals={goals} />
     </section>
   )
 }

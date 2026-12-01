@@ -2,12 +2,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import AddRecord from './AddRecord.tsx'
 import ClearedPopup from './ClearedPopup.tsx'
+import Flower from './Flower.tsx'
 import type { Cleared } from './ClearedPopup.tsx'
 import GoalForm from './GoalForm.tsx'
 import GoalSettingsForm from './GoalSettingsForm.tsx'
 import RecordList from './RecordList.tsx'
 import TodayGoal from './TodayGoal.tsx'
 import WeekSummary from './WeekSummary.tsx'
+import { flowersOf } from './flowers.ts'
 import { createDailyGoal, judgeGoals, newlyDone } from './goals.ts'
 import type { DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
 import { recordsIn, toDateString } from './records.ts'
@@ -124,6 +126,7 @@ export default function App() {
 
   const todayGoal = dailyData.goals?.[today]
   const [cleared, setCleared] = useState<Cleared | null>(null)
+  const todayFlowers = data.broken ? [] : flowersOf(todayGoal, recordsIn(data.records, [today]))
 
   // 別のタブで記録や目標が変わったら、読み直す
   useEffect(() => {
@@ -166,7 +169,9 @@ export default function App() {
     const texts = newlyDone(goal, before, after)
     if (texts.length > 0) {
       const allDone = judgeGoals(goal, after).every((g) => g.done)
-      setCleared({ date: record.date, texts, allDone })
+      // 前からあった花を除いた残りが、今回咲いた花
+      const flowers = flowersOf(goal, after).slice(flowersOf(goal, before).length)
+      setCleared({ date: record.date, texts, allDone, flowers })
     }
     return true
   }
@@ -257,6 +262,16 @@ export default function App() {
           <button type="button" onClick={() => setScreen('add')}>
             あとから入力
           </button>
+          {todayFlowers.length > 0 && (
+            <section className="today-flowers" aria-label="今日咲いた花">
+              <h2>今日咲いた花</h2>
+              <p className="flowers">
+                {todayFlowers.map((kind, i) => (
+                  <Flower key={i} kind={kind} size={64} />
+                ))}
+              </p>
+            </section>
+          )}
         </>
       )}
 
@@ -293,7 +308,9 @@ export default function App() {
       )}
 
       {/* 読めないときは、「0分」のように見せない */}
-      {screen === 'week' && !data.broken && <WeekSummary records={data.records} />}
+      {screen === 'week' && !data.broken && (
+        <WeekSummary records={data.records} goals={dailyData.goals ?? {}} />
+      )}
 
       {screen === 'add' && (
         <>
