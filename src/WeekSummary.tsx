@@ -64,26 +64,28 @@ export default function WeekSummary({ records }: Props) {
 
   return (
     <section>
-      <h2>1週間の記録</h2>
-      <p className="week-total">
-        今週 <strong>{totalMinutes(thisWeek)}分</strong>
-        <span>前の週 {totalMinutes(lastWeek)}分</span>
-      </p>
+      <h2 className="screen-title">1週間の記録</h2>
+      <div className="week-box">
+        <p className="week-total">
+          今週 <strong>{totalMinutes(thisWeek)}分</strong>
+          <span>前の週 {totalMinutes(lastWeek)}分</span>
+        </p>
 
-      <ul className="subject-bars" aria-label="教科ごとの時間">
-        {subjects.map((s) => (
-          <li key={s.id}>
-            <span>{s.label}</span>
-            <span aria-hidden="true">
-              <span
-                className="bar"
-                style={{ width: `${(s.minutes / longestSubject) * 100}%`, background: s.color }}
-              />
-            </span>
-            <span className="amount">{s.minutes}分</span>
-          </li>
-        ))}
-      </ul>
+        <ul className="subject-bars" aria-label="教科ごとの時間">
+          {subjects.map((s) => (
+            <li key={s.id}>
+              <span>{s.label}</span>
+              <span aria-hidden="true">
+                <span
+                  className="bar"
+                  style={{ width: `${(s.minutes / longestSubject) * 100}%`, background: s.color }}
+                />
+              </span>
+              <span className="amount">{s.minutes}分</span>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       <h3>曜日ごと（{shownName}）</h3>
       <ol className="day-bars">
@@ -93,7 +95,7 @@ export default function WeekSummary({ records }: Props) {
               {minutes > 0 && <span>{minutes}</span>}
               <span
                 className="bar"
-                style={{ height: `${(minutes / longestDay) * 80}px`, background: shownColor }}
+                style={{ height: `${(minutes / longestDay) * 56}px`, background: shownColor }}
               />
             </div>
             {WEEKDAYS[i]}

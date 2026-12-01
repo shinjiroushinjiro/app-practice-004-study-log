@@ -6,7 +6,22 @@ body {
 main {
   max-width: 420px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 8px 16px;
+}
+
+/* タイトルの上下の余白を詰める。中央にそろえるのは、アプリの名前だけ */
+h1,
+.screen-title {
+  margin: 0 0 8px;
+}
+
+h1 {
+  font-size: 1.5em;
+  text-align: center;
+}
+
+.screen-title {
+  font-size: 1.2em;
 }
 
 button,
@@ -125,6 +140,16 @@ output {
 }
 
 /* ここから「1週間」の画面 */
+/* 関係の深いものは近づけ、別のまとまりとの間は空ける */
+.week-total {
+  margin: 8px 0;
+}
+
+h3 {
+  margin: 16px 0 4px; /* 上は空けて、下のグラフには近づける */
+  font-size: 1.05em;
+}
+
 .week-total strong {
   font-size: 1.8em;
 }
@@ -135,6 +160,7 @@ output {
 
 /* 教科ごとの横の棒: 教科名・棒・分 の 3 列 */
 .subject-bars {
+  margin: 0 0 8px;
   padding: 0;
   list-style: none;
 }
@@ -144,7 +170,7 @@ output {
   grid-template-columns: 3em 1fr 4.5em;
   gap: 8px;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 2px;
 }
 
 .subject-bars .bar {
@@ -161,6 +187,7 @@ output {
 .day-bars {
   display: flex;
   gap: 6px;
+  margin: 0 0 8px;
   padding: 0;
   list-style: none;
   text-align: center;
@@ -174,7 +201,7 @@ output {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: 104px;
+  height: 76px; /* 一番長い棒（56px）と、上の数字が入る高さ */
   border-bottom: 1px solid #999;
   font-size: 0.8em;
 }
@@ -215,4 +242,11 @@ main:has(.tabs) {
   border-color: #222;
   border-top-width: 6px;
   font-weight: bold;
+}
+
+/* 今週の記録を、細い線で囲む */
+.week-box {
+  border: 1px solid #999;
+  border-radius: 8px;
+  padding: 0 12px;
 }
