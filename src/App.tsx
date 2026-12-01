@@ -345,6 +345,7 @@ export default function App() {
       {screen === 'report' && !data.broken && (
         <ReportSheet
           title={goalData.goal?.title ?? null}
+          titleBroken={goalData.broken}
           records={data.records}
           goals={dailyData.goals}
           today={today}

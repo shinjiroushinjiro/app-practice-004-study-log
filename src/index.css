@@ -506,6 +506,8 @@ main:has(.tabs) {
     padding: 0;
   }
 
+  /* 画面の上の知らせは紙に出さない（欠けた内容は、紙の中に書く） */
+  main > [role='alert'],
   main > h1,
   .tabs,
   .no-print {

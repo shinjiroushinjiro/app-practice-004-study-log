@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import type { StudyRecord, SubjectId } from './records.ts'
-import { STORAGE_KEY, addRecord, saveGoal } from './storage.ts'
+import { DAILY_KEY, GOAL_KEY, STORAGE_KEY, addRecord, saveGoal } from './storage.ts'
 
 // 時計を固定する（架空の日付。2026-01-15 は木曜日で、週は 12 日〜18 日）
 beforeEach(() => {
@@ -14,6 +14,7 @@ afterEach(() => {
   localStorage.clear()
   vi.useRealTimers()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 let nextId = 0
@@ -70,7 +71,6 @@ test('「印刷する」で印刷の画面を開く', () => {
   open()
   fireEvent.click(screen.getByRole('button', { name: '印刷する' }))
   expect(print).toHaveBeenCalledOnce()
-  vi.unstubAllGlobals()
 })
 
 test('記録が読めないときは、紙を出さない', () => {
@@ -78,4 +78,13 @@ test('記録が読めないときは、紙を出さない', () => {
   open()
   expect(screen.queryByRole('button', { name: '印刷する' })).not.toBeInTheDocument()
   expect(screen.getByRole('alert')).toBeInTheDocument()
+})
+
+test('目標や花が読めないときは、紙にそう書く', () => {
+  localStorage.setItem(GOAL_KEY, 'こわれた中身')
+  localStorage.setItem(DAILY_KEY, 'こわれた中身')
+  open()
+  expect(screen.getByText('（読みこめませんでした）')).toBeInTheDocument()
+  expect(screen.queryByText('（まだ決めていません）')).not.toBeInTheDocument()
+  expect(screen.getByText('この週の花は、読みこめませんでした。')).toBeInTheDocument()
 })

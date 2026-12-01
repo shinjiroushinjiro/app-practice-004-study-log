@@ -18,12 +18,13 @@ export const MAX_REPORT_MEMOS = 10
 
 type Props = {
   title: string | null // 大きい目標。まだ無ければ null
+  titleBroken: boolean // 大きい目標が読めないか
   records: StudyRecord[]
   goals: DailyGoals | null // 花を出すのに使う。読めなければ null
   today: string
 }
 
-export default function ReportSheet({ title, records, goals, today }: Props) {
+export default function ReportSheet({ title, titleBroken, records, goals, today }: Props) {
   const dates = weekDates(today)
   const week = recordsIn(records, dates)
   const later = week.filter(isLater)
@@ -48,7 +49,10 @@ export default function ReportSheet({ title, records, goals, today }: Props) {
       </p>
 
       <h3>大きい目標</h3>
-      <p className="report-goal">{title ?? '（まだ決めていません）'}</p>
+      {/* 「読めない」と「まだ無い」は、紙でも区別する */}
+      <p className="report-goal">
+        {titleBroken ? '（読みこめませんでした）' : (title ?? '（まだ決めていません）')}
+      </p>
 
       <h3>今週の勉強</h3>
       <p className="week-total">
@@ -76,7 +80,11 @@ export default function ReportSheet({ title, records, goals, today }: Props) {
       )}
       {memos.length > shown.length && <p>ほかに {memos.length - shown.length}件あります。</p>}
 
-      {goals && <WeekFlowers dates={dates} weekdays={WEEKDAYS} records={records} goals={goals} />}
+      {goals ? (
+        <WeekFlowers dates={dates} weekdays={WEEKDAYS} records={records} goals={goals} />
+      ) : (
+        <p>この週の花は、読みこめませんでした。</p>
+      )}
 
       <div className="report-confirm">
         <h3>確認欄</h3>
