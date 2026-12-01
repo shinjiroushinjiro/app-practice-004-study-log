@@ -95,7 +95,7 @@ export default function WeekSummary({ records }: Props) {
               {minutes > 0 && <span>{minutes}</span>}
               <span
                 className="bar"
-                style={{ height: `${(minutes / longestDay) * 56}px`, background: shownColor }}
+                style={{ height: `${(minutes / longestDay) * 120}px`, background: shownColor }}
               />
             </div>
             {WEEKDAYS[i]}
