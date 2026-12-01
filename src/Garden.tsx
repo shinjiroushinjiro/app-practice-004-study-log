@@ -6,7 +6,9 @@ import type { StudyRecord } from './records.ts'
 
 const HORIZON = 120 // 空と地面の境目（高さ 480 の上から 4 分の 1）
 
-const TREE_SCALE = [0.55, 0.75, 0.95, 1.15]
+// 奥の木の大きさ。手前の木は、近くに見えるように大きく描く
+const TREE_SCALE = [0.45, 0.55, 0.65, 0.75]
+const FRONT_RATIO = 1.5
 const FRUITS = [0, 2, 5, 9]
 // 実を付ける場所（木の葉の中）
 const FRUIT_SPOTS = [
@@ -22,9 +24,9 @@ const FRUIT_SPOTS = [
 ]
 
 // x, y は幹の根元
-function Tree({ x, y, stage }: { x: number; y: number; stage: number }) {
+function Tree({ x, y, stage, ratio = 1 }: { x: number; y: number; stage: number; ratio?: number }) {
   return (
-    <g className="tree" transform={`translate(${x} ${y}) scale(${TREE_SCALE[stage]})`}>
+    <g className="tree" transform={`translate(${x} ${y}) scale(${TREE_SCALE[stage] * ratio})`}>
       <rect x={-5} y={-28} width={10} height={28} fill="#8d5a34" />
       <circle cx={0} cy={-48} r={28} fill="#3e8e41" stroke="#2e6b31" strokeWidth={2} />
       {FRUIT_SPOTS.slice(0, FRUITS[stage]).map(([cx, cy], i) => (
@@ -81,7 +83,7 @@ export default function Garden({ records, goals, today }: Props) {
         {view.sky !== 'none' && (
           <rect width={360} height={HORIZON} fill={view.sky === 'overcast' ? '#cfd8dc' : '#b3e5fc'} />
         )}
-        {view.sun && <circle cx={308} cy={42} r={22} fill="#ffca28" />}
+        {view.sun && <circle cx={308} cy={30} r={20} fill="#ffca28" />}
         {CLOUD_SPOTS.slice(0, view.clouds).map(([x, y], i) => (
           <Cloud key={i} x={x} y={y} color={view.sky === 'overcast' ? '#90a4ae' : '#fff'} />
         ))}
@@ -92,7 +94,7 @@ export default function Garden({ records, goals, today }: Props) {
         ))}
         {view.secondRow &&
           Array.from({ length: 8 }, (_, i) => (
-            <Tree key={i} x={40 + i * 40} y={HORIZON + 24} stage={stage} />
+            <Tree key={i} x={40 + i * 40} y={HORIZON + 44} stage={stage} />
           ))}
 
         {/* 手前の花が奥の花に重なるように、上から順に描く */}
@@ -105,7 +107,7 @@ export default function Garden({ records, goals, today }: Props) {
           ))}
 
         {view.frontTrees &&
-          [20, 340].map((x) => <Tree key={x} x={x} y={476} stage={stage} />)}
+          [20, 340].map((x) => <Tree key={x} x={x} y={476} stage={stage} ratio={FRONT_RATIO} />)}
       </svg>
 
       <p className="summary">
