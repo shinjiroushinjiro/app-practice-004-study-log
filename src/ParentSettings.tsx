@@ -21,7 +21,7 @@ export default function ParentSettings({ display, onChange }: Props) {
   }
 
   return (
-    <>
+    <section>
       <p className="parent-notice">保護者の方と一緒に操作してください。</p>
 
       <fieldset>
@@ -59,6 +59,6 @@ export default function ParentSettings({ display, onChange }: Props) {
           ))}
         </div>
       </fieldset>
-    </>
+    </section>
   )
 }

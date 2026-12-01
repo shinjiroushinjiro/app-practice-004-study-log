@@ -186,7 +186,7 @@ h3 {
   margin-left: 12px;
 }
 
-/* 教科ごとの横の棒: 教科名・棒・分 の 3 列 */
+/* 教科ごとの横の棒: 教科名・分・棒 の 3 列 */
 .subject-bars {
   margin: 0 0 8px;
   padding: 0;
@@ -195,7 +195,7 @@ h3 {
 
 .subject-bars li {
   display: grid;
-  grid-template-columns: 3em 1fr 4.5em;
+  grid-template-columns: 3.4em 3.8em 1fr;
   gap: 8px;
   align-items: center;
   margin-bottom: 2px;
@@ -270,13 +270,6 @@ main:has(.tabs) {
   border-color: #222;
   border-top-width: 6px;
   font-weight: bold;
-}
-
-/* 今週の記録を、細い線で囲む */
-.week-box {
-  border: 1px solid #999;
-  border-radius: 8px;
-  padding: 0 12px;
 }
 
 /* 大きい目標。押せると分かるように、右に「>」を出す */
@@ -482,7 +475,7 @@ main:has(.tabs) {
   gap: 4px;
 }
 
-.report h3 {
+:is(.report, .week) h3 {
   margin: 12px 0 4px;
   border-bottom: 1px solid #999;
 }
@@ -706,4 +699,510 @@ main:has(.timer) {
   .timer-time {
     margin-bottom: 4px;
   }
+}
+
+/* ========== 見た目の色と質感（案B: 水彩の丘） ========== */
+/* 色はここで決める。淡い色の上の字は、濃い色にして読めるようにする */
+:root {
+  --ink: #1f3a4d;
+  --sky: #a9dcf5;
+  --sky-deep: #5fa8cf;
+  --picked: #1f5f86; /* 選んだボタン */
+  --mint: #b9e8d3;
+  --yellow: #ffefb0;
+  --line: #a9cbb9;
+  --card: rgb(255 255 255 / 90%);
+  --shadow: 0 3px 10px rgb(31 58 77 / 14%);
+}
+
+html {
+  background: #e6f1ea; /* 横に広い画面の、両わき */
+}
+
+body {
+  color: var(--ink);
+  font-family: 'BIZ UDPGothic', 'Yu Gothic UI', Meiryo, system-ui, sans-serif;
+}
+
+/* 背景の絵は、アプリの幅だけに出して、送っても動かさない */
+body::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: min(100%, 420px);
+  transform: translateX(-50%);
+  background: url('./background.svg') center / cover;
+}
+
+main {
+  padding-inline: 12px;
+}
+
+h1 {
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 8px #fff;
+}
+
+/* 入力欄や表は、背景に負けないように白い枠の上に置く */
+main > form,
+main > section:not(.timer, .today-goal, .today-flowers),
+main > h2,
+main > .records,
+.today-goal,
+.today-flowers {
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+main > form,
+main > section:not(.timer, .today-goal, .today-flowers) {
+  margin-bottom: 12px;
+  padding: 4px 10px 12px;
+}
+
+.today-goal,
+.today-flowers {
+  margin-bottom: 10px;
+  padding: 8px 12px;
+}
+
+main > h2 {
+  padding: 8px 12px;
+}
+
+button {
+  border-color: var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+}
+
+input {
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+}
+
+.choice[aria-pressed='true'] {
+  border-color: var(--picked);
+  background: var(--picked);
+  color: #fff;
+}
+
+.big-goal {
+  border-color: #e3cf6b;
+  border-radius: 16px;
+  background: #fff8d6;
+  box-shadow: var(--shadow);
+}
+
+/* 主なボタンは、丸くて押せる形に */
+.primary {
+  min-height: 52px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sky);
+  box-shadow: 0 4px 0 var(--sky-deep);
+  font-weight: bold;
+}
+
+.primary:disabled {
+  background: #e4e9ec;
+  box-shadow: none;
+  color: #6b7780;
+}
+
+.primary.resume {
+  background: #1565c0;
+  box-shadow: 0 4px 0 #0d3f7a;
+  color: #fff;
+}
+
+.timer > .primary {
+  border-radius: 999px;
+}
+
+.timer > .timer-stop {
+  background: #c62828;
+  box-shadow: 0 4px 0 #861b1b;
+}
+
+.danger {
+  border-radius: 999px;
+}
+
+.timer-time,
+.timer .summary {
+  text-shadow: 0 0 10px #fff;
+}
+
+.tabs {
+  border-radius: 18px 18px 0 0;
+  background: rgb(255 255 255 / 95%);
+}
+
+.tabs button[aria-current='page'] {
+  border-color: #cfae2e;
+  background: var(--yellow);
+}
+
+.tabs .tab-add {
+  border-color: #5eb895;
+  background: var(--mint);
+  color: var(--ink);
+}
+
+.popup {
+  border: 4px solid var(--sky);
+  border-radius: 20px;
+  background: #fffdf3;
+  color: var(--ink);
+}
+
+/* 印刷は、白い紙に黒い字のまま */
+@media print {
+  html,
+  body {
+    background: #fff;
+    color: #000;
+  }
+
+  body::before {
+    display: none;
+  }
+
+  h1 {
+    text-shadow: none;
+  }
+
+  main > section:not(.timer, .today-goal, .today-flowers) {
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* 「印刷する」の影が、下の日付に近づかないようにする */
+.report .report-head {
+  margin-top: 0;
+}
+
+.subject-bars li {
+  margin-bottom: 5px;
+}
+
+/* 画面の名前の上下は、窮屈に見えないように空ける */
+h1 {
+  margin: 14px 0 24px;
+}
+
+/* 大きい目標は、画面の中で目立つ大きさにする */
+.big-goal {
+  padding: 12px 14px;
+  font-size: 1.3em;
+  line-height: 1.35;
+}
+
+/* 背の低い画面から中くらいの画面では詰めて、「おわる」がタブに隠れないようにする */
+@media screen and (max-height: 800px) {
+  h1 {
+    margin: 6px 0 16px;
+  }
+
+  main {
+    padding-top: 8px;
+  }
+
+  .today-goal,
+  .today-flowers {
+    margin-bottom: 6px;
+    padding-block: 4px;
+  }
+
+  .big-goal {
+    margin-bottom: 8px;
+    padding-block: 8px;
+    font-size: 1.2em;
+  }
+
+  .timer > .primary {
+    min-height: 56px;
+  }
+
+  .timer-time {
+    margin: 0 0 6px;
+    font-size: 4em;
+  }
+
+  .timer > .timer-stop {
+    margin-top: 10px;
+  }
+
+  .timer .summary {
+    margin: 4px 0 0;
+  }
+}
+
+@media screen and (max-height: 600px) {
+  h1 {
+    margin: 0 0 6px;
+  }
+
+  .big-goal {
+    padding-block: 4px;
+    font-size: 1.1em;
+  }
+
+  .timer-time {
+    font-size: 3.4em;
+  }
+}
+
+/* 大きい目標は 2 行まで。長い分は「…」にして、「おわる」の位置を変えない（全文は押して開く画面で読む） */
+.big-goal span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* 大きい目標の欄。見た目は、ほかの入力欄に合わせる */
+textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: normal;
+  resize: none;
+}
+
+label + .primary {
+  margin-top: 14px;
+}
+
+/* ========== 間隔の決まり（どの画面も同じにする） ==========
+   項目の名前と欄の間 8px、項目どうしの間 18px、上の「もどる」と枠の間 16px */
+main > button:not(.big-goal) {
+  margin-bottom: 16px;
+}
+
+main > form,
+main > section:not(.timer, .today-goal, .today-flowers) {
+  padding: 12px 12px 16px;
+}
+
+fieldset {
+  margin: 18px 0;
+}
+
+legend {
+  margin-bottom: 8px;
+}
+
+label {
+  margin-top: 18px;
+}
+
+label input,
+label textarea {
+  margin-top: 8px;
+}
+
+.fields label {
+  margin-top: 12px;
+}
+
+/* 枠の一番上は、枠の余白だけにする */
+main > form > :first-child,
+main > section > :first-child {
+  margin-top: 0;
+}
+
+label + .primary {
+  margin-top: 20px;
+}
+
+.choices.two {
+  margin-bottom: 14px;
+}
+
+/* チェック欄は列をそろえる（4 つのときは 2 列） */
+.checks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.checks:has(> label:nth-child(4):last-child) {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.checks label,
+.checks input {
+  margin: 0;
+}
+
+/* 印刷では、画面用に足した枠の余白を戻す（紙 1 枚に収めるため） */
+@media print {
+  main > section:not(.timer, .today-goal, .today-flowers) {
+    padding: 0;
+  }
+}
+
+/* まとめの紙の下の「印刷する」（枠の外） */
+main > .report + .primary {
+  margin-top: 4px;
+}
+
+/* ========== まとめの紙と1週間の並び ==========
+   項目の名前は左、内容は少し右に下げる。項目の上下は空ける */
+:is(.report, .week) h3 {
+  margin: 22px 0 8px;
+}
+
+:is(.report, .week) > :not(h3, .report-head, .report-confirm, .choices),
+.report .report-check {
+  margin-left: 14px;
+}
+
+:is(.report, .week) .week-flowers .flower {
+  width: 20px;
+  height: 20px;
+}
+
+/* 紙 1 枚に収めるために、印刷では間隔を詰める */
+@media print {
+  :is(.report, .week) h3 {
+    margin: 10px 0 4px;
+  }
+
+  :is(.report, .week) .week-flowers .flower {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+/* まとめの紙の合計は、まわりより一回り大きい太字（1週間の画面は大きいまま） */
+:is(.report, .week) .week-total strong {
+  font-size: 1.3em;
+  font-weight: bold;
+}
+
+/* 合計の「分」の右端を、教科の行の「分」とそろえる（列の幅は .subject-bars li と同じ） */
+:is(.report, .week) .week-total {
+  display: grid;
+  grid-template-columns: 3.4em 3.8em 1fr;
+  gap: 0 8px;
+  align-items: baseline;
+}
+
+:is(.report, .week) .week-total strong {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+:is(.report, .week) .week-total span {
+  margin-left: 0;
+  font-size: 0.9em;
+}
+
+/* 合計と、教科の行の間を少し空ける */
+:is(.report, .week) .week-total {
+  margin-bottom: 12px;
+}
+
+@media print {
+  :is(.report, .week) .week-total {
+    margin-bottom: 8px;
+  }
+}
+
+/* 今日の目標: 主役は目標の文。見出しの行は細く、スキップの丸は小さめにする */
+.today-goal .today-goal-head {
+  font-size: 0.8em;
+}
+
+.today-goal h2 {
+  font-size: 1em;
+}
+
+.today-goal .skip {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+}
+
+.today-goal .today-goal-text {
+  margin-top: 4px;
+  font-size: clamp(1.05em, 6vw, 1.5em);
+  font-weight: bold;
+}
+
+/* 目標の文は、大きい目標より控えめにする。下の余白は、見出しの上の余白と同じくらいにする */
+.today-goal {
+  padding-bottom: 16px;
+}
+
+.today-goal .today-goal-text {
+  font-size: clamp(1em, 5vw, 1.15em);
+}
+
+@media screen and (max-height: 800px) {
+  .today-goal {
+    padding-bottom: 12px;
+  }
+
+  .today-goal .today-goal-text {
+    font-size: 1.05em;
+  }
+}
+
+/* スキップは横長にして、「今日の目標」と同じ行に並べる */
+.today-goal .skip {
+  width: auto;
+  padding: 0 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+/* スキップは、目標の文より目立たないように、薄い赤にする（押せないときは灰色のまま） */
+.today-goal .skip:not(:disabled) {
+  border: 1px solid #e2b4b0;
+  background: #f8e1df;
+  color: #8c2f2a;
+}
+
+/* スキップの見た目は小さく。押せる範囲は、見えない分も広げて約 44px にする */
+.today-goal .skip {
+  position: relative;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 0.95em;
+  font-weight: normal;
+}
+
+.today-goal .skip::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px;
+}
+
+/* 「おわる」「消す」の赤は、少しだけ抑える（白い字が読める濃さは保つ） */
+.timer > .timer-stop,
+.danger {
+  border-color: #bd4b48;
+  background: #bd4b48;
+}
+
+.timer > .timer-stop {
+  box-shadow: 0 4px 0 #8a3431;
 }

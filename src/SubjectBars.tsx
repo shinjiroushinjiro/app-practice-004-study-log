@@ -19,13 +19,14 @@ export default function SubjectBars({ records }: { records: StudyRecord[] }) {
       {subjects.map((s) => (
         <li key={s.id}>
           <span>{s.label}</span>
+          {/* 合計と同じように、名前のすぐ横に数字を置く */}
+          <span className="amount">{s.minutes}分</span>
           <span aria-hidden="true">
             <span
               className="bar"
               style={{ width: `${(s.minutes / longest) * 100}%`, background: s.color }}
             />
           </span>
-          <span className="amount">{s.minutes}分</span>
         </li>
       ))}
     </ul>

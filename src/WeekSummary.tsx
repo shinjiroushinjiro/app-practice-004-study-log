@@ -16,7 +16,7 @@ import type { StudyRecord, SubjectId } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
 
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日']
-const ALL_COLOR = '#555'
+const ALL_COLOR = '#1f5f86'
 
 type Props = {
   records: StudyRecord[]
@@ -65,15 +65,12 @@ export default function WeekSummary({ records, goals }: Props) {
   const shownColor = selected === 'all' ? ALL_COLOR : subjectOf(selected).color
 
   return (
-    <section>
-      <div className="week-box">
-        <p className="week-total">
-          今週 <strong>{totalMinutes(thisWeek)}分</strong>
-          <span>前の週 {totalMinutes(lastWeek)}分</span>
-        </p>
-
-        <SubjectBars records={thisWeek} />
-      </div>
+    <section className="week">
+      <p className="week-total">
+        今週 <strong>{totalMinutes(thisWeek)}分</strong>
+        <span>前の週 {totalMinutes(lastWeek)}分</span>
+      </p>
+      <SubjectBars records={thisWeek} />
 
       <h3>曜日ごと（{shownName}）</h3>
       <ol className="day-bars">

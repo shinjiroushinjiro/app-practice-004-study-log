@@ -43,7 +43,8 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
   const shown = memos.slice(-MAX_REPORT_MEMOS)
 
   return (
-    <section className="report">
+    <>
+      {/* 白い枠は、紙に印刷する範囲。印刷しないボタンは、枠の外に置く */}
       <div className="choices two no-print">
         {[false, true].map((last) => (
           <button
@@ -57,67 +58,71 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
           </button>
         ))}
       </div>
+      <section className="report">
+        <p className="report-head">
+          <span>
+            {formatDate(dates[0])}〜{formatDate(dates[6])}
+          </span>
+          {/* 名前はアプリに保存せず、印刷した紙に手で書く */}
+          <span>名前（　　　　　　　）</span>
+        </p>
+
+        <h3>大きい目標</h3>
+        {/* 「読めない」と「まだ無い」は、紙でも区別する */}
+        <p className="report-goal">
+          {titleBroken ? '（読みこめませんでした）' : (title ?? '（まだ決めていません）')}
+        </p>
+
+        <h3>{weekName}の勉強</h3>
+        <p className="week-total">
+          合計 <strong>{totalMinutes(week)}分</strong>
+          {later.length > 0 && (
+            <span>
+              うち、あとで記録 {later.length}件・{totalMinutes(later)}分
+            </span>
+          )}
+        </p>
+        <SubjectBars records={week} />
+
+        <h3>一言メモ</h3>
+        {memos.length === 0 ? (
+          <p>{weekName}の一言メモは、ありません。</p>
+        ) : (
+          <ul className="report-memos" aria-label="一言メモ">
+            {shown.map((r) => (
+              <li key={r.id}>
+                {formatDate(r.date)} {nameOf(r.subject)}: {r.memo}
+                {isLater(r) && <span className="report-later">（あとで記録）</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {memos.length > shown.length && <p>ほかに {memos.length - shown.length}件あります。</p>}
+
+        {goals ? (
+          <WeekFlowers dates={dates} weekdays={WEEKDAYS} records={records} goals={goals} />
+        ) : (
+          <p>この週の花は、読みこめませんでした。</p>
+        )}
+
+        <div className="report-confirm">
+          <h3>確認欄</h3>
+          <div className="report-check">
+            <span>先生</span>
+            <span>おうちの人</span>
+          </div>
+        </div>
+      </section>
+
+      {/* 中身を読んで確かめてから押せるように、紙の下に置く */}
       <button type="button" className="primary no-print" onClick={() => window.print()}>
         印刷する
       </button>
-      <p className="report-head">
-        <span>
-          {formatDate(dates[0])}〜{formatDate(dates[6])}
-        </span>
-        {/* 名前はアプリに保存せず、印刷した紙に手で書く */}
-        <span>名前（　　　　　　　）</span>
-      </p>
-
-      <h3>大きい目標</h3>
-      {/* 「読めない」と「まだ無い」は、紙でも区別する */}
-      <p className="report-goal">
-        {titleBroken ? '（読みこめませんでした）' : (title ?? '（まだ決めていません）')}
-      </p>
-
-      <h3>{weekName}の勉強</h3>
-      <p className="week-total">
-        合計 <strong>{totalMinutes(week)}分</strong>
-        {later.length > 0 && (
-          <span>
-            うち、あとで記録 {later.length}件・{totalMinutes(later)}分
-          </span>
-        )}
-      </p>
-      <SubjectBars records={week} />
-
-      <h3>一言メモ</h3>
-      {memos.length === 0 ? (
-        <p>{weekName}の一言メモは、ありません。</p>
-      ) : (
-        <ul className="report-memos" aria-label="一言メモ">
-          {shown.map((r) => (
-            <li key={r.id}>
-              {formatDate(r.date)} {nameOf(r.subject)}: {r.memo}
-              {isLater(r) && <span className="report-later">（あとで記録）</span>}
-            </li>
-          ))}
-        </ul>
-      )}
-      {memos.length > shown.length && <p>ほかに {memos.length - shown.length}件あります。</p>}
-
-      {goals ? (
-        <WeekFlowers dates={dates} weekdays={WEEKDAYS} records={records} goals={goals} />
-      ) : (
-        <p>この週の花は、読みこめませんでした。</p>
-      )}
-
-      <div className="report-confirm">
-        <h3>確認欄</h3>
-        <div className="report-check">
-          <span>先生</span>
-          <span>おうちの人</span>
-        </div>
-      </div>
 
       {/* 子どもが誤って変えないように、一番下に小さく置く */}
       <button type="button" className="parent-link no-print" onClick={onOpenParents}>
         保護者の方へ
       </button>
-    </section>
+    </>
   )
 }
