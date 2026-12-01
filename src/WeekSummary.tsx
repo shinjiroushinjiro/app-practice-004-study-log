@@ -1,6 +1,7 @@
 // 「1週間」の画面。合計 → 教科ごと → 曜日ごと → 切り替えボタン。
 // 数字の計算は records.ts にある。ここは見せ方だけ。
 import { useEffect, useState } from 'react'
+import SubjectBars from './SubjectBars.tsx'
 import WeekFlowers from './WeekFlowers.tsx'
 import type { DailyGoals } from './goals.ts'
 import {
@@ -48,13 +49,6 @@ export default function WeekSummary({ records, goals }: Props) {
   // 月曜の 1 日前（前の週の日曜）がある週が、前の週
   const lastWeek = recordsIn(records, weekDates(dayBefore(dates[0])))
 
-  const subjects = SUBJECTS.map((s) => ({
-    ...s,
-    minutes: totalMinutes(thisWeek.filter((r) => r.subject === s.id)),
-  }))
-  // 一番長い教科の棒を、横いっぱいにする（0 で割らないように、最低 1）
-  const longestSubject = Math.max(1, ...subjects.map((s) => s.minutes))
-
   const shown = selected === 'all' ? thisWeek : thisWeek.filter((r) => r.subject === selected)
   const days = dates.map((date) => totalMinutes(shown.filter((r) => r.date === date)))
   // 教科を切り替えても比べられるように、棒の高さの基準は「全部」の一番長い日にする
@@ -74,20 +68,7 @@ export default function WeekSummary({ records, goals }: Props) {
           <span>前の週 {totalMinutes(lastWeek)}分</span>
         </p>
 
-        <ul className="subject-bars" aria-label="教科ごとの時間">
-          {subjects.map((s) => (
-            <li key={s.id}>
-              <span>{s.label}</span>
-              <span aria-hidden="true">
-                <span
-                  className="bar"
-                  style={{ width: `${(s.minutes / longestSubject) * 100}%`, background: s.color }}
-                />
-              </span>
-              <span className="amount">{s.minutes}分</span>
-            </li>
-          ))}
-        </ul>
+        <SubjectBars records={thisWeek} />
       </div>
 
       <h3>曜日ごと（{shownName}）</h3>

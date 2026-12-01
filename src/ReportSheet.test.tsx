@@ -1,0 +1,81 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import App from './App.tsx'
+import type { StudyRecord, SubjectId } from './records.ts'
+import { STORAGE_KEY, addRecord, saveGoal } from './storage.ts'
+
+// 時計を固定する（架空の日付。2026-01-15 は木曜日で、週は 12 日〜18 日）
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 0, 15, 18, 0))
+})
+
+afterEach(() => {
+  localStorage.clear()
+  vi.useRealTimers()
+  vi.restoreAllMocks()
+})
+
+let nextId = 0
+// entered は入力した日。書かなければ、勉強した日
+function add(subject: SubjectId, minutes: number, date: string, memo?: string, entered = date) {
+  const record: StudyRecord = {
+    id: String(nextId++),
+    subject,
+    minutes,
+    date,
+    createdAt: new Date(`${entered}T12:00:00`).toISOString(),
+    ...(memo && { memo }),
+  }
+  addRecord(record)
+}
+
+function open() {
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'まとめの紙' }))
+}
+
+test('今週の合計、教科ごとの時間、一言メモ、確認欄が出る', () => {
+  saveGoal({ title: '架空の大きい目標' })
+  add('sansu', 10, '2026-01-13', '分数ができた')
+  add('kokugo', 15, '2026-01-12', 'あとから書いた', '2026-01-14')
+  add('rika', 30, '2026-01-11', '前の週のメモ')
+  open()
+
+  expect(screen.getByText('1月12日〜1月18日')).toBeInTheDocument()
+  expect(screen.getByText('架空の大きい目標')).toBeInTheDocument()
+  expect(screen.getByText('25分')).toBeInTheDocument()
+  expect(screen.getByText('うち、あとで記録 1件・15分')).toBeInTheDocument()
+
+  const memos = within(screen.getByRole('list', { name: '一言メモ' })).getAllByRole('listitem')
+  expect(memos.map((m) => m.textContent)).toEqual([
+    '1月12日 国語: あとから書いた（あとで記録）',
+    '1月13日 算数: 分数ができた',
+  ])
+  expect(screen.getByRole('heading', { name: '確認欄' })).toBeInTheDocument()
+})
+
+test('メモが多いときは、新しい 10 件と、残りの件数を出す', () => {
+  for (let i = 0; i < 14; i++) add('sansu', 5, '2026-01-12', `メモ${i}`)
+  open()
+  const memos = within(screen.getByRole('list', { name: '一言メモ' })).getAllByRole('listitem')
+  expect(memos).toHaveLength(10)
+  expect(memos[9]).toHaveTextContent('メモ13')
+  expect(screen.getByText('ほかに 4件あります。')).toBeInTheDocument()
+})
+
+test('「印刷する」で印刷の画面を開く', () => {
+  const print = vi.fn()
+  vi.stubGlobal('print', print)
+  open()
+  fireEvent.click(screen.getByRole('button', { name: '印刷する' }))
+  expect(print).toHaveBeenCalledOnce()
+  vi.unstubAllGlobals()
+})
+
+test('記録が読めないときは、紙を出さない', () => {
+  localStorage.setItem(STORAGE_KEY, 'こわれた中身')
+  open()
+  expect(screen.queryByRole('button', { name: '印刷する' })).not.toBeInTheDocument()
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+})
