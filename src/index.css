@@ -312,3 +312,28 @@ main:has(.tabs) {
   min-height: 0;
   margin: 0;
 }
+
+/* 今日の目標。見出しは左、達成した数は右上 */
+.today-goal {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border: 1px solid #999;
+  border-radius: 8px;
+}
+
+.today-goal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: bold;
+}
+
+.today-goal h2 {
+  margin: 0;
+  font-size: 0.9em;
+}
+
+.today-goal p {
+  margin: 8px 0 0;
+  font-size: 1.15em;
+}
