@@ -35,6 +35,15 @@ export default function GoalForm({ goal, onSave, onOpenSettings }: Props) {
           maxLength={MAX_GOAL_LENGTH}
           value={title}
           onChange={(e) => setTitle(e.target.value.replace(/[\r\n]/g, ''))}
+          // 複数行を貼ると、改行も文字数に数えられて上限より短くなる。先に改行を取ってから入れる
+          onPaste={(e) => {
+            e.preventDefault()
+            const el = e.currentTarget
+            const pasted = e.clipboardData.getData('text').replace(/[\r\n]/g, '')
+            const next =
+              el.value.slice(0, el.selectionStart) + pasted + el.value.slice(el.selectionEnd)
+            setTitle(next.slice(0, MAX_GOAL_LENGTH))
+          }}
           // 書いている途中で Enter を押しても、決まらないようにする
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.preventDefault()
