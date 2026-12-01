@@ -9,25 +9,31 @@ import GoalForm from './GoalForm.tsx'
 import GoalSettingsForm from './GoalSettingsForm.tsx'
 import RecordList from './RecordList.tsx'
 import ReportSheet from './ReportSheet.tsx'
+import Timer from './Timer.tsx'
 import TodayGoal from './TodayGoal.tsx'
 import WeekSummary from './WeekSummary.tsx'
 import { flowersOf } from './flowers.ts'
 import { createDailyGoal, judgeGoals, newlyDone } from './goals.ts'
 import type { DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
 import { recordsIn, toDateString } from './records.ts'
-import type { StudyRecord } from './records.ts'
+import type { StudyRecord, SubjectId } from './records.ts'
+import type { TimerState } from './timer.ts'
 import {
   addRecord,
+  clearTimer,
   deleteRecord,
   ensureDailyGoals,
   loadDailyGoals,
   loadGoal,
   loadGoalSettings,
   loadRecords,
+  loadTimer,
   replaceDailyGoal,
   saveGoal,
   saveGoalSettings,
   skipGoal,
+  startTimer,
+  stopTimer,
 } from './storage.ts'
 
 const LOAD_ERROR = '記録を読みこめませんでした。おうちの人か先生に知らせてね。'
@@ -36,6 +42,8 @@ const GOAL_LOAD_ERROR = '目標を読みこめませんでした。おうちの�
 const SETTINGS_LOAD_ERROR =
   '今日の目標の設定を読みこめませんでした。おうちの人か先生に知らせてね。'
 const DAILY_LOAD_ERROR = '今日の目標を読みこめませんでした。おうちの人か先生に知らせてね。'
+
+const TIMER_LOAD_ERROR = 'はかっている時間を読みこめませんでした。おうちの人か先生に知らせてね。'
 
 type Data = { records: StudyRecord[]; broken: boolean; error: string }
 
@@ -55,6 +63,16 @@ function readGoal(): GoalData {
     return { goal: loadGoal(), broken: false, error: '' }
   } catch {
     return { goal: null, broken: true, error: GOAL_LOAD_ERROR }
+  }
+}
+
+type TimerData = { timer: TimerState | null; broken: boolean; error: string }
+
+function readTimer(): TimerData {
+  try {
+    return { timer: loadTimer(), broken: false, error: '' }
+  } catch {
+    return { timer: null, broken: true, error: TIMER_LOAD_ERROR }
   }
 }
 
@@ -127,6 +145,7 @@ export default function App() {
   const [data, setData] = useState(readAll)
   const [goalData, setGoalData] = useState(readGoal)
   const [settingsData, setSettingsData] = useState(readSettings)
+  const [timerData, setTimerData] = useState(readTimer)
   // 「目標を決める」画面に出す、設定を保存した後の知らせ
   const [notice, setNotice] = useState('')
   const today = useToday()
@@ -145,6 +164,7 @@ export default function App() {
       setData(readAll())
       setGoalData(readGoal())
       setSettingsData(readSettings())
+      setTimerData(readTimer())
     }
     window.addEventListener('storage', reload)
     return () => window.removeEventListener('storage', reload)
@@ -196,6 +216,43 @@ export default function App() {
       setCleared({ date: record.date, texts, allDone, flowers })
     }
     return true
+  }
+
+  // 計測の保存先を書きかえて、画面もそろえる
+  function changeTimer(write: () => TimerState | null) {
+    try {
+      setTimerData({ timer: write(), broken: false, error: '' })
+      setData((current) => ({ ...current, error: '' }))
+    } catch {
+      setTimerData(readTimer())
+      setData((current) => ({ ...current, error: SAVE_ERROR }))
+    }
+  }
+
+  // はかった時間を記録して、計測を終わる
+  function saveMeasured(record: StudyRecord) {
+    const now = readTimer()
+    // 別のタブで記録か取り消しが済んでいたら、画面を合わせるだけ
+    if (now.broken || `timer-${now.timer?.startedAt}` !== record.id) {
+      setTimerData(now)
+      setData(readAll())
+      return
+    }
+    // 前に記録できて計測が残っていた場合は、足さずに片付ける
+    const current = readAll()
+    if (!current.records.some((r) => r.id === record.id) && !add(record)) return
+    changeTimer(() => {
+      clearTimer()
+      return null
+    })
+  }
+
+  function discardMeasured() {
+    if (!window.confirm('はかった時間を、記録しないで消しますか？')) return
+    changeTimer(() => {
+      clearTimer()
+      return null
+    })
   }
 
   function skip(index: number) {
@@ -268,6 +325,12 @@ export default function App() {
         </p>
       )}
 
+      {timerData.error && (
+        <p role="alert" className="error">
+          {timerData.error}
+        </p>
+      )}
+
       {screen === 'today' && (
         <>
           {!goalData.broken && (
@@ -282,6 +345,16 @@ export default function App() {
               goal={todayGoal}
               records={recordsIn(data.records, [today])}
               onSkip={skip}
+            />
+          )}
+          {/* 記録か計測が読めないときは、はかれないようにする */}
+          {!data.broken && !timerData.broken && (
+            <Timer
+              timer={timerData.timer}
+              onStart={(subject: SubjectId) => changeTimer(() => startTimer(subject))}
+              onStop={() => changeTimer(stopTimer)}
+              onSave={saveMeasured}
+              onDiscard={discardMeasured}
             />
           )}
           <button type="button" onClick={() => go('add')}>

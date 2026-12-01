@@ -68,6 +68,12 @@ export function parseDuration(hourText: string, minuteText: string): number | nu
   return total >= 1 && total <= MAX_MINUTES ? total : null
 }
 
+// 「分」だけの欄を数字にする。1〜180 でなければ null。
+export function parseMinutes(text: string): number | null {
+  const minutes = toNumber(text)
+  return minutes !== null && minutes >= 1 && minutes <= MAX_MINUTES ? minutes : null
+}
+
 // 「年」「月」「日」の欄を日付にする。2 月 30 日のような無い日は null。
 export function parseDate(yearText: string, monthText: string, dayText: string): string | null {
   const year = toNumber(yearText)

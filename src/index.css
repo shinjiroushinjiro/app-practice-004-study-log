@@ -534,3 +534,16 @@ main:has(.tabs) {
     break-inside: avoid;
   }
 }
+
+/* 時間をはかる所。数字は大きく、桁が変わっても幅がゆれないようにする */
+.timer {
+  margin-bottom: 8px;
+}
+
+.timer-time {
+  margin: 4px 0;
+  font-size: 3.2em;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
