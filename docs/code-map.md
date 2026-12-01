@@ -1,0 +1,45 @@
+# コードの地図
+
+直したいことがあるときに、どのファイルを開くかの案内です。ファイルは `src/` にあります。
+
+## まず読むもの
+| ファイル | 役割 |
+|---|---|
+| `App.tsx` | どの画面を出すかを決める |
+| `useStudyData.ts` | アプリが持つデータと、それを変える操作 |
+| `storage.ts` | ブラウザの保存場所への読み書き（ここ以外は触らない） |
+
+「記録する」を押してから保存されるまで: 画面の部品 → `useStudyData.ts` の `add` → `storage.ts` の `addRecord`。
+
+## 画面
+| 画面 | ファイル |
+|---|---|
+| 今日 | `TodayScreen.tsx`（中の部品: `TodayGoal.tsx`、`Timer.tsx`） |
+| あとから入力 | `AddRecord.tsx`、`RecordList.tsx` |
+| 1週間 | `WeekSummary.tsx`（部品: `SubjectBars.tsx`、`WeekFlowers.tsx`） |
+| まとめの紙 | `ReportSheet.tsx` |
+| 花畑 | `Garden.tsx` |
+| 目標を決める、今日の目標の設定 | `GoalForm.tsx`、`GoalSettingsForm.tsx` |
+| 保護者の方へ | `ParentSettings.tsx` |
+| 共通の部品 | `Tabs.tsx`、`ErrorMessages.tsx`、`ClearedPopup.tsx`、`Flower.tsx` |
+
+## 決まりごと（画面や保存を含まない）
+| ファイル | 内容 |
+|---|---|
+| `records.ts` | 記録の形、教科と色、日付と時間の計算 |
+| `goals.ts` | 目標の作り方と、達成の判定、スキップの順番 |
+| `flowers.ts`、`garden.ts` | 花の決まり、花畑の景色と木 |
+| `timer.ts` | 時間の数え方 |
+| `display.ts` | 表示する項目の設定 |
+
+## データを支えるもの
+| ファイル | 内容 |
+|---|---|
+| `loaders.ts` | 保存先を読み、読めないときの知らせを付ける |
+| `daily.ts` | 日ごとの目標を用意する |
+| `useToday.ts` | 今日の日付（日が変わったら更新する） |
+| `useSubjects.ts` | 教科の名前と表示を、どの画面からも使えるようにする |
+| `screens.ts` | 画面の名前とタブの一覧 |
+
+## 見た目
+`index.css` の 1 つにまとまっています。テストは、名前が `.test.` のファイルです。
