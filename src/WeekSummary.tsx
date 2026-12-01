@@ -5,7 +5,6 @@ import SubjectBars from './SubjectBars.tsx'
 import WeekFlowers from './WeekFlowers.tsx'
 import type { DailyGoals } from './goals.ts'
 import {
-  SUBJECTS,
   dayBefore,
   recordsIn,
   subjectOf,
@@ -14,6 +13,7 @@ import {
   weekDates,
 } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
+import { useSubjects } from './useSubjects.ts'
 
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日']
 const ALL_COLOR = '#555'
@@ -24,8 +24,9 @@ type Props = {
 }
 
 export default function WeekSummary({ records, goals }: Props) {
+  const { nameOf, shown: shownSubjects } = useSubjects()
   // 曜日ごとのグラフで見る教科
-  const [selected, setSelected] = useState<SubjectId | 'all'>('all')
+  const [picked, setSelected] = useState<SubjectId | 'all'>('all')
   const [today, setToday] = useState(() => toDateString(new Date()))
 
   // 画面を開いたまま日や週が変わることがあるので、次のときに「今日」を取り直す:
@@ -49,6 +50,10 @@ export default function WeekSummary({ records, goals }: Props) {
   // 月曜の 1 日前（前の週の日曜）がある週が、前の週
   const lastWeek = recordsIn(records, weekDates(dayBefore(dates[0])))
 
+  // 選んでいた教科のボタンが無くなったら、「全部」に戻す
+  const choices = shownSubjects(thisWeek.map((r) => r.subject))
+  const selected = choices.some((s) => s.id === picked) ? picked : 'all'
+
   const shown = selected === 'all' ? thisWeek : thisWeek.filter((r) => r.subject === selected)
   const days = dates.map((date) => totalMinutes(shown.filter((r) => r.date === date)))
   // 教科を切り替えても比べられるように、棒の高さの基準は「全部」の一番長い日にする
@@ -56,7 +61,7 @@ export default function WeekSummary({ records, goals }: Props) {
     1,
     ...dates.map((date) => totalMinutes(thisWeek.filter((r) => r.date === date))),
   )
-  const shownName = selected === 'all' ? '全部' : subjectOf(selected).label
+  const shownName = selected === 'all' ? '全部' : nameOf(selected)
   const shownColor = selected === 'all' ? ALL_COLOR : subjectOf(selected).color
 
   return (
@@ -96,7 +101,7 @@ export default function WeekSummary({ records, goals }: Props) {
         >
           全部
         </button>
-        {SUBJECTS.map((s) => (
+        {choices.map((s) => (
           <button
             key={s.id}
             type="button"

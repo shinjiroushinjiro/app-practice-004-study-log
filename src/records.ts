@@ -6,9 +6,16 @@ export const SUBJECTS = [
   { id: 'eigo', label: '英語', color: '#cc79a7' },
   { id: 'rika', label: '理科', color: '#009e73' },
   { id: 'shakai', label: '社会', color: '#e69f00' },
+  { id: 'test', label: 'テスト', color: '#332288' },
+  { id: 'other', label: 'その他', color: '#888888' },
 ] as const
 
 export type SubjectId = (typeof SUBJECTS)[number]['id']
+
+// 最初に表示する 5 教科
+export const MAIN_SUBJECTS: SubjectId[] = ['kokugo', 'sansu', 'eigo', 'rika', 'shakai']
+
+export type MathName = '算数' | '数学'
 
 export type StudyRecord = {
   id: string
@@ -25,6 +32,11 @@ export const MAX_MEMO_LENGTH = 50
 
 export function subjectOf(id: SubjectId) {
   return SUBJECTS.find((s) => s.id === id)!
+}
+
+// 画面に出す名前。算数だけは「数学」に切り替えられる
+export function subjectName(id: SubjectId, mathName: MathName = '算数'): string {
+  return id === 'sansu' ? mathName : subjectOf(id).label
 }
 
 // 端末の時刻で「年-月-日」にする。toISOString() は世界標準時になり、朝は前の日になるので使わない。

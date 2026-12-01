@@ -67,7 +67,9 @@ label input {
 }
 
 .choice {
-  padding: 0 2px;
+  padding: 0;
+  font-size: 0.9em;
+  white-space: nowrap; /* 「その他」が 2 行に分かれないように */
 }
 
 .choices.three {
@@ -511,7 +513,8 @@ main:has(.tabs) {
   main > h1,
   .tabs,
   .no-print {
-    display: none;
+    /* 後ろに書いた見た目の指定に、打ち消されないようにする */
+    display: none !important;
   }
 
   /* 1 枚に収めるために、メモと確認欄を詰める */
@@ -546,4 +549,19 @@ main:has(.tabs) {
   font-weight: bold;
   font-variant-numeric: tabular-nums;
   text-align: center;
+}
+
+/* 保護者向け */
+.parent-link {
+  display: block;
+  margin: 32px 0 0 auto;
+  border-width: 1px;
+  font-size: 0.8em;
+}
+
+.parent-notice {
+  padding: 8px 12px;
+  border: 2px solid #222;
+  border-radius: 8px;
+  font-weight: bold;
 }

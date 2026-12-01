@@ -1,6 +1,6 @@
 // 目標の形と、目標についての決まりごと。画面や保存のことは書かない。
-import { SUBJECTS, subjectOf, totalMinutes } from './records.ts'
-import type { StudyRecord, SubjectId } from './records.ts'
+import { MAIN_SUBJECTS, subjectName, totalMinutes } from './records.ts'
+import type { MathName, StudyRecord, SubjectId } from './records.ts'
 
 export const MAX_GOAL_LENGTH = 50
 
@@ -15,7 +15,7 @@ export type GoalSettings = {
 
 // 一度も決めていないときの内容
 export const DEFAULT_GOAL_SETTINGS: GoalSettings = {
-  subjects: SUBJECTS.map((s) => s.id),
+  subjects: MAIN_SUBJECTS,
   minutes: [5, 10],
 }
 
@@ -50,6 +50,13 @@ export const MAX_SKIPS = 2
 // 日付（例: 2026-01-31）ごとの目標
 export type DailyGoals = Record<string, DailyGoal>
 
+// 今日の目標の教科は、表示している項目から選ぶ。
+// チェックした教科が全部非表示なら、表示している項目の全部から選ぶ。
+export function settingsFor(settings: GoalSettings, visible: SubjectId[]): GoalSettings {
+  const subjects = settings.subjects.filter((id) => visible.includes(id))
+  return { ...settings, subjects: subjects.length > 0 ? subjects : visible }
+}
+
 // 並びから 1 つ選ぶ。random は 0 以上 1 未満の数を返す（テストでは決まった数にする）
 function pick<T>(list: readonly T[], random: () => number): T {
   return list[Math.floor(random() * list.length)]
@@ -65,7 +72,7 @@ export function createDailyGoal(settings: GoalSettings, random = Math.random): D
 }
 
 // 目標の文と、達成したかを 3 つ分。records には、その日の記録だけを渡す
-export function judgeGoals(goal: DailyGoal, records: StudyRecord[]) {
+export function judgeGoals(goal: DailyGoal, records: StudyRecord[], mathName: MathName = '算数') {
   const ofSubject = records.filter((r) => r.subject === goal.subject)
   return [
     {
@@ -73,7 +80,7 @@ export function judgeGoals(goal: DailyGoal, records: StudyRecord[]) {
       done: totalMinutes(records) >= goal.totalMinutes,
     },
     {
-      text: `${subjectOf(goal.subject).label}を${goal.subjectMinutes}分勉強する`,
+      text: `${subjectName(goal.subject, mathName)}を${goal.subjectMinutes}分勉強する`,
       done: totalMinutes(ofSubject) >= goal.subjectMinutes,
     },
     {
@@ -89,9 +96,14 @@ export function goalOrder(skipped: number[]): number[] {
 }
 
 // 記録を足して、新しくできた目標の文。before と after は、その日の記録
-export function newlyDone(goal: DailyGoal, before: StudyRecord[], after: StudyRecord[]) {
+export function newlyDone(
+  goal: DailyGoal,
+  before: StudyRecord[],
+  after: StudyRecord[],
+  mathName: MathName = '算数',
+) {
   const old = judgeGoals(goal, before)
-  return judgeGoals(goal, after)
+  return judgeGoals(goal, after, mathName)
     .filter((g, i) => g.done && !old[i].done)
     .map((g) => g.text)
 }

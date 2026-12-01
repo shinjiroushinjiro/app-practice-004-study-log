@@ -1,16 +1,16 @@
 // 花のスタンプの決まり。花は保存せず、記録と日ごとの目標から毎回計算する。
 import { judgeGoals } from './goals.ts'
 import type { DailyGoal } from './goals.ts'
-import { subjectOf } from './records.ts'
-import type { StudyRecord, SubjectId } from './records.ts'
+import { subjectName } from './records.ts'
+import type { MathName, StudyRecord, SubjectId } from './records.ts'
 
 // 教科の花 5 種類、一言メモの花、3 つそろったときの特別な花
 export type FlowerKind = SubjectId | 'memo' | 'special'
 
-export function flowerName(kind: FlowerKind): string {
+export function flowerName(kind: FlowerKind, mathName: MathName = '算数'): string {
   if (kind === 'memo') return '一言メモの花'
   if (kind === 'special') return '特別な花'
-  return `${subjectOf(kind).label}の花`
+  return `${subjectName(kind, mathName)}の花`
 }
 
 // その日に咲いた花を、咲いた順に。records には、その日の記録だけを渡す。

@@ -6,11 +6,11 @@ import {
   formatDate,
   isLater,
   recordsIn,
-  subjectOf,
   totalMinutes,
   weekDates,
 } from './records.ts'
 import type { StudyRecord } from './records.ts'
+import { useSubjects } from './useSubjects.ts'
 
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日']
 // 紙 1 枚に収まるように、一言メモはこの件数まで（新しいほうを残す）
@@ -22,9 +22,11 @@ type Props = {
   records: StudyRecord[]
   goals: DailyGoals | null // 花を出すのに使う。読めなければ null
   today: string
+  onOpenParents: () => void
 }
 
-export default function ReportSheet({ title, titleBroken, records, goals, today }: Props) {
+export default function ReportSheet({ title, titleBroken, records, goals, today, onOpenParents }: Props) {
+  const { nameOf } = useSubjects()
   const dates = weekDates(today)
   const week = recordsIn(records, dates)
   const later = week.filter(isLater)
@@ -72,7 +74,7 @@ export default function ReportSheet({ title, titleBroken, records, goals, today 
         <ul className="report-memos" aria-label="一言メモ">
           {shown.map((r) => (
             <li key={r.id}>
-              {formatDate(r.date)} {subjectOf(r.subject).label}: {r.memo}
+              {formatDate(r.date)} {nameOf(r.subject)}: {r.memo}
               {isLater(r) && <span className="report-later">（あとで記録）</span>}
             </li>
           ))}
@@ -93,6 +95,11 @@ export default function ReportSheet({ title, titleBroken, records, goals, today 
           <span>おうちの人</span>
         </div>
       </div>
+
+      {/* 子どもが誤って変えないように、一番下に小さく置く */}
+      <button type="button" className="parent-link no-print" onClick={onOpenParents}>
+        保護者の方へ
+      </button>
     </section>
   )
 }

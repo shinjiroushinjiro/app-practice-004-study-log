@@ -2,6 +2,7 @@
 import { MAX_SKIPS, goalOrder, judgeGoals } from './goals.ts'
 import type { DailyGoal } from './goals.ts'
 import type { StudyRecord } from './records.ts'
+import { useSubjects } from './useSubjects.ts'
 
 type Props = {
   goal: DailyGoal
@@ -10,7 +11,8 @@ type Props = {
 }
 
 export default function TodayGoal({ goal, records, onSkip }: Props) {
-  const goals = judgeGoals(goal, records)
+  const { mathName } = useSubjects()
+  const goals = judgeGoals(goal, records, mathName)
   const skipped = goal.skipped ?? []
   // まだできていない目標の番号を、出す順に
   const undone = goalOrder(skipped).filter((i) => !goals[i].done)

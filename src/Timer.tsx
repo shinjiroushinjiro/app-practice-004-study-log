@@ -4,22 +4,26 @@ import type { FormEvent } from 'react'
 import {
   MAX_MEMO_LENGTH,
   MAX_MINUTES,
-  SUBJECTS,
   formatDate,
   parseMinutes,
-  subjectOf,
   toDateString,
 } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
 import { elapsedSeconds, formatElapsed } from './timer.ts'
 import type { TimerState } from './timer.ts'
+import { useSubjects } from './useSubjects.ts'
 
-function SubjectButtons(props: { value: SubjectId | null; onChange: (id: SubjectId) => void }) {
+function SubjectButtons(props: {
+  value: SubjectId | null
+  keep?: SubjectId // 非表示でも出す教科
+  onChange: (id: SubjectId) => void
+}) {
+  const { shown } = useSubjects()
   return (
     <fieldset>
       <legend>教科</legend>
       <div className="choices">
-        {SUBJECTS.map((s) => (
+        {shown([props.value, props.keep].filter((id): id is SubjectId => !!id)).map((s) => (
           <button
             key={s.id}
             type="button"
@@ -47,6 +51,7 @@ function Confirm({
   onDiscard: () => void
 }) {
   // 止めた後なので、今の時刻は使われない
+  const { nameOf } = useSubjects()
   const measured = Math.floor(elapsedSeconds(timer, 0) / 60)
   const tooLong = measured > MAX_MINUTES // 止め忘れかもしれない
   const [subject, setSubject] = useState(timer.subject)
@@ -80,7 +85,7 @@ function Confirm({
         </p>
       )}
       {measured < 1 && <p className="error">1分より短い時間でした。</p>}
-      <SubjectButtons value={subject} onChange={setSubject} />
+      <SubjectButtons value={subject} keep={timer.subject} onChange={setSubject} />
       <label>
         勉強した分（1〜{MAX_MINUTES}）
         <input
@@ -110,7 +115,7 @@ function Confirm({
       <p className="summary">
         {minutes === null
           ? `分を 1〜${MAX_MINUTES} で入れてね。`
-          : `${subjectOf(subject).label} ${minutes}分`}
+          : `${nameOf(subject)} ${minutes}分`}
       </p>
       <button type="submit" className="primary" disabled={minutes === null}>
         記録する
@@ -124,13 +129,15 @@ function Confirm({
 
 type Props = {
   timer: TimerState | null
+  goalSubject?: SubjectId // 今日の目標の教科。非表示でもはかれるようにする
   onStart: (subject: SubjectId) => void
   onStop: (startedAt: string) => void
   onSave: (record: StudyRecord) => void
   onDiscard: (startedAt: string) => void
 }
 
-export default function Timer({ timer, onStart, onStop, onSave, onDiscard }: Props) {
+export default function Timer({ timer, goalSubject, onStart, onStop, onSave, onDiscard }: Props) {
+  const { nameOf } = useSubjects()
   const [subject, setSubject] = useState<SubjectId | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const running = timer !== null && !timer.stoppedAt
@@ -160,7 +167,7 @@ export default function Timer({ timer, onStart, onStop, onSave, onDiscard }: Pro
         />
       ) : timer ? (
         <>
-          <p className="summary">{subjectOf(timer.subject).label}をはかっています</p>
+          <p className="summary">{nameOf(timer.subject)}をはかっています</p>
           <p className="timer-time" role="timer">
             {formatElapsed(seconds)}
           </p>
@@ -170,7 +177,7 @@ export default function Timer({ timer, onStart, onStop, onSave, onDiscard }: Pro
         </>
       ) : (
         <>
-          <SubjectButtons value={subject} onChange={setSubject} />
+          <SubjectButtons value={subject} keep={goalSubject} onChange={setSubject} />
           <p className="timer-time">00:00</p>
           <button
             type="button"
