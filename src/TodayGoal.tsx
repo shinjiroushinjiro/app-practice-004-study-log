@@ -36,7 +36,10 @@ export default function TodayGoal({ goal, records, onSkip }: Props) {
             <button
               type="button"
               disabled={skipsLeft === 0 || onlyOne}
-              onClick={() => onSkip(next)}
+              // 二度押しの 2 回目は数えない（detail は続けて押した回数）
+              onClick={(e) => {
+                if (e.detail <= 1) onSkip(next)
+              }}
             >
               スキップ（残り{skipsLeft}回）
             </button>

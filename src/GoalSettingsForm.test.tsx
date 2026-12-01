@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import { DEFAULT_GOAL_SETTINGS } from './goals.ts'
@@ -111,4 +111,38 @@ test.each([
   openSettings()
   expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
   expect(localStorage.getItem(SETTINGS_KEY)).toBe(broken)
+})
+
+test('変えて決めていないと、知らせる', () => {
+  render(<App />)
+  openSettings()
+  expect(screen.queryByText(/押すまで、変わりません/)).not.toBeInTheDocument()
+  check('国語')
+  expect(screen.getByText(/押すまで、変わりません/)).toBeInTheDocument()
+  check('国語')
+  expect(screen.queryByText(/押すまで、変わりません/)).not.toBeInTheDocument()
+})
+
+test('別のタブで設定が変わったら、画面も新しい内容になる', () => {
+  render(<App />)
+  openSettings()
+  localStorage.setItem(SETTINGS_KEY, '{"subjects":["eigo"],"minutes":[30]}')
+  act(() => {
+    window.dispatchEvent(new Event('storage'))
+  })
+  expect(screen.getByRole('checkbox', { name: '国語' })).not.toBeChecked()
+  expect(screen.getByRole('checkbox', { name: '30分' })).toBeChecked()
+})
+
+test('保存の失敗の知らせは、画面を移ると消える', () => {
+  render(<App />)
+  openSettings()
+  check('国語')
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('いっぱい')
+  })
+  press('決める')
+  expect(screen.getByRole('alert')).toBeInTheDocument()
+  press('もどる')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })

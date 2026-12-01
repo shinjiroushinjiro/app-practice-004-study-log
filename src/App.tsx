@@ -147,6 +147,17 @@ export default function App() {
     return () => window.removeEventListener('storage', reload)
   }, [])
 
+  // 画面を移る。前の画面の「保存できませんでした」は消す（読み込みの知らせは残す）
+  function go(next: Screen) {
+    const clear = <T extends { error: string }>(current: T): T =>
+      current.error === SAVE_ERROR ? { ...current, error: '' } : current
+    setData(clear)
+    setGoalData(clear)
+    setSettingsData(clear)
+    setNotice('')
+    setScreen(next)
+  }
+
   // 保存先を書きかえて、画面の一覧もそろえる。失敗したら false。
   function change(write: () => StudyRecord[]): boolean {
     try {
@@ -247,14 +258,7 @@ export default function App() {
       {screen === 'today' && (
         <>
           {!goalData.broken && (
-            <button
-              type="button"
-              className="big-goal"
-              onClick={() => {
-                setNotice('')
-                setScreen('goal')
-              }}
-            >
+            <button type="button" className="big-goal" onClick={() => go('goal')}>
               <span>{goalData.goal?.title ?? '目標を決める。ここを押してね！'}</span>
               <span aria-hidden="true">&gt;</span>
             </button>
@@ -267,7 +271,7 @@ export default function App() {
               onSkip={skip}
             />
           )}
-          <button type="button" onClick={() => setScreen('add')}>
+          <button type="button" onClick={() => go('add')}>
             あとから入力
           </button>
           {todayFlowers.length > 0 && (
@@ -285,18 +289,17 @@ export default function App() {
 
       {screen === 'goal' && (
         <>
-          <button type="button" onClick={() => setScreen('today')}>
+          <button type="button" onClick={() => go('today')}>
             もどる
           </button>
           <h2 className="screen-title">目標を決める</h2>
           {!goalData.broken && (
             <GoalForm
+              // 別のタブで目標が変わったら、入力欄を作り直す（古い内容で上書きしないため）
+              key={goalData.goal?.title ?? ''}
               goal={goalData.goal}
               onSave={decideGoal}
-              onOpenSettings={() => {
-                setNotice('')
-                setScreen('goal-settings')
-              }}
+              onOpenSettings={() => go('goal-settings')}
             />
           )}
           <output>{notice}</output>
@@ -305,24 +308,28 @@ export default function App() {
 
       {screen === 'goal-settings' && (
         <>
-          <button type="button" onClick={() => setScreen('goal')}>
+          <button type="button" onClick={() => go('goal')}>
             もどる
           </button>
           <h2 className="screen-title">今日の目標の設定</h2>
           {settingsData.settings && (
-            <GoalSettingsForm settings={settingsData.settings} onSave={decideSettings} />
+            <GoalSettingsForm
+              key={JSON.stringify(settingsData.settings)}
+              settings={settingsData.settings}
+              onSave={decideSettings}
+            />
           )}
         </>
       )}
 
       {/* 読めないときは、「0分」のように見せない */}
       {screen === 'week' && !data.broken && (
-        <WeekSummary records={data.records} goals={dailyData.goals ?? {}} />
+        <WeekSummary records={data.records} goals={dailyData.goals} />
       )}
 
       {screen === 'add' && (
         <>
-          <button type="button" onClick={() => setScreen('today')}>
+          <button type="button" onClick={() => go('today')}>
             もどる
           </button>
           {/* 読めないときは、「記録が無い」ように見せず、入力も出さない */}
@@ -346,6 +353,12 @@ export default function App() {
       {screen === 'garden' && !data.broken && dailyData.goals && (
         <Garden records={data.records} goals={dailyData.goals} today={today} />
       )}
+      {screen === 'garden' && (data.broken || !dailyData.goals) && (
+        <>
+          <h2 className="screen-title">花畑</h2>
+          <p>今は花畑を出せません。</p>
+        </>
+      )}
 
       {/* 入力中は出さない。日付の「今日」ボタンと、タブの「今日」を押しまちがえないため */}
       {TABS.some((tab) => tab.screen === screen) && (
@@ -355,7 +368,7 @@ export default function App() {
               key={tab.screen}
               type="button"
               aria-current={screen === tab.screen ? 'page' : undefined}
-              onClick={() => setScreen(tab.screen)}
+              onClick={() => go(tab.screen)}
             >
               {tab.label}
             </button>
