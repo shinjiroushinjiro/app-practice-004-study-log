@@ -7,13 +7,16 @@ import type { Goal, GoalInput } from './goals.ts'
 type Props = {
   goal: Goal | null // 今の目標。まだ無ければ null
   onSave: (input: GoalInput) => void
+  onOpenSettings: () => void
 }
 
-export default function GoalForm({ goal, onSave }: Props) {
+export default function GoalForm({ goal, onSave, onOpenSettings }: Props) {
   // 開いたときは、今の目標を入れておく
   const [title, setTitle] = useState(goal?.title ?? '')
 
   const ready = title.trim() !== ''
+  // 書きかけのまま別の画面に移ると消えるので、移れないようにする
+  const unsaved = title.trim() !== (goal?.title ?? '')
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault() // ページの読み直しを止める
@@ -41,6 +44,16 @@ export default function GoalForm({ goal, onSave }: Props) {
       <button type="submit" className="primary" disabled={!ready}>
         決める
       </button>
+
+      <button
+        type="button"
+        className="sub-screen"
+        disabled={unsaved}
+        onClick={onOpenSettings}
+      >
+        今日の目標の設定 &gt;
+      </button>
+      {unsaved && <p>設定を開くには、先に「決める」を押してね。</p>}
     </form>
   )
 }

@@ -1,0 +1,80 @@
+// 「今日の目標の設定」画面の入力欄。教科のチェック → 時間のチェック → 決める。
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { GOAL_MINUTES } from './goals.ts'
+import type { GoalSettings } from './goals.ts'
+import { SUBJECTS } from './records.ts'
+
+type Props = {
+  settings: GoalSettings // 今の設定
+  onSave: (settings: GoalSettings) => void
+}
+
+// 付いていれば外し、付いていなければ足す
+function toggle<T>(list: T[], value: T): T[] {
+  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
+}
+
+export default function GoalSettingsForm({ settings, onSave }: Props) {
+  const [subjects, setSubjects] = useState(settings.subjects)
+  const [minutes, setMinutes] = useState(settings.minutes)
+
+  // 足りないものを、ボタンを押す前に知らせる
+  const missing = [
+    ...(subjects.length === 0 ? ['教科'] : []),
+    ...(minutes.length === 0 ? ['時間'] : []),
+  ]
+  const ready = missing.length === 0
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault() // ページの読み直しを止める
+    if (!ready) return
+    // チェックした順ではなく、画面に並んでいる順で保存する
+    onSave({
+      subjects: SUBJECTS.map((s) => s.id).filter((id) => subjects.includes(id)),
+      minutes: GOAL_MINUTES.filter((m) => minutes.includes(m)),
+    })
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <fieldset>
+        <legend>教科</legend>
+        <div className="checks">
+          {SUBJECTS.map((s) => (
+            <label key={s.id}>
+              <input
+                type="checkbox"
+                checked={subjects.includes(s.id)}
+                onChange={() => setSubjects(toggle(subjects, s.id))}
+              />
+              {s.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>時間</legend>
+        <div className="checks">
+          {GOAL_MINUTES.map((m) => (
+            <label key={m}>
+              <input
+                type="checkbox"
+                checked={minutes.includes(m)}
+                onChange={() => setMinutes(toggle(minutes, m))}
+              />
+              {m}分
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <p>変えた内容は、まだ目標が決まっていない日から使います。</p>
+      {!ready && <p className="summary">{missing.join('と')}を 1 つ以上えらんでね。</p>}
+      <button type="submit" className="primary" disabled={!ready}>
+        決める
+      </button>
+    </form>
+  )
+}

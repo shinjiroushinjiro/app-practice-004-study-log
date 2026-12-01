@@ -2,15 +2,26 @@
 import { useEffect, useState } from 'react'
 import AddRecord from './AddRecord.tsx'
 import GoalForm from './GoalForm.tsx'
+import GoalSettingsForm from './GoalSettingsForm.tsx'
 import RecordList from './RecordList.tsx'
 import WeekSummary from './WeekSummary.tsx'
-import type { Goal, GoalInput } from './goals.ts'
+import type { Goal, GoalInput, GoalSettings } from './goals.ts'
 import type { StudyRecord } from './records.ts'
-import { addRecord, deleteRecord, loadGoal, loadRecords, saveGoal } from './storage.ts'
+import {
+  addRecord,
+  deleteRecord,
+  loadGoal,
+  loadGoalSettings,
+  loadRecords,
+  saveGoal,
+  saveGoalSettings,
+} from './storage.ts'
 
 const LOAD_ERROR = '記録を読みこめませんでした。おうちの人か先生に知らせてね。'
 const SAVE_ERROR = '保存できませんでした。画面を開き直して、もう一度ためしてね。'
 const GOAL_LOAD_ERROR = '目標を読みこめませんでした。おうちの人か先生に知らせてね。'
+const SETTINGS_LOAD_ERROR =
+  '今日の目標の設定を読みこめませんでした。おうちの人か先生に知らせてね。'
 
 type Data = { records: StudyRecord[]; broken: boolean; error: string }
 
@@ -33,16 +44,33 @@ function readGoal(): GoalData {
   }
 }
 
+type SettingsData = { settings: GoalSettings | null; error: string }
+
+// 読めないときは settings を null にして、設定の画面を出さない
+function readSettings(): SettingsData {
+  try {
+    return { settings: loadGoalSettings(), error: '' }
+  } catch {
+    return { settings: null, error: SETTINGS_LOAD_ERROR }
+  }
+}
+
+type Screen = 'today' | 'add' | 'week' | 'goal' | 'goal-settings'
+
 export default function App() {
-  const [screen, setScreen] = useState<'today' | 'add' | 'week' | 'goal'>('today')
+  const [screen, setScreen] = useState<Screen>('today')
   const [data, setData] = useState(readAll)
   const [goalData, setGoalData] = useState(readGoal)
+  const [settingsData, setSettingsData] = useState(readSettings)
+  // 「目標を決める」画面に出す、設定を保存した後の知らせ
+  const [notice, setNotice] = useState('')
 
   // 別のタブで記録や目標が変わったら、読み直す
   useEffect(() => {
     const reload = () => {
       setData(readAll())
       setGoalData(readGoal())
+      setSettingsData(readSettings())
     }
     window.addEventListener('storage', reload)
     return () => window.removeEventListener('storage', reload)
@@ -72,6 +100,18 @@ export default function App() {
     }
   }
 
+  // 設定を保存して「目標を決める」に戻る。失敗したら、選んだ画面のまま知らせる。
+  function decideSettings(settings: GoalSettings) {
+    try {
+      setSettingsData({ settings: saveGoalSettings(settings), error: '' })
+      setNotice('今日の目標の設定を決めました。')
+      setScreen('goal')
+    } catch {
+      const now = readSettings()
+      setSettingsData(now.settings === null ? now : { ...now, error: SAVE_ERROR })
+    }
+  }
+
   return (
     <main>
       <h1>勉強きろく</h1>
@@ -87,10 +127,23 @@ export default function App() {
         </p>
       )}
 
+      {settingsData.error && (
+        <p role="alert" className="error">
+          {settingsData.error}
+        </p>
+      )}
+
       {screen === 'today' && (
         <>
           {!goalData.broken && (
-            <button type="button" className="big-goal" onClick={() => setScreen('goal')}>
+            <button
+              type="button"
+              className="big-goal"
+              onClick={() => {
+                setNotice('')
+                setScreen('goal')
+              }}
+            >
               <span>{goalData.goal?.title ?? '目標を決める。ここを押してね！'}</span>
               <span aria-hidden="true">&gt;</span>
             </button>
@@ -107,7 +160,29 @@ export default function App() {
             もどる
           </button>
           <h2 className="screen-title">目標を決める</h2>
-          {!goalData.broken && <GoalForm goal={goalData.goal} onSave={decideGoal} />}
+          {!goalData.broken && (
+            <GoalForm
+              goal={goalData.goal}
+              onSave={decideGoal}
+              onOpenSettings={() => {
+                setNotice('')
+                setScreen('goal-settings')
+              }}
+            />
+          )}
+          <output>{notice}</output>
+        </>
+      )}
+
+      {screen === 'goal-settings' && (
+        <>
+          <button type="button" onClick={() => setScreen('goal')}>
+            もどる
+          </button>
+          <h2 className="screen-title">今日の目標の設定</h2>
+          {settingsData.settings && (
+            <GoalSettingsForm settings={settingsData.settings} onSave={decideSettings} />
+          )}
         </>
       )}
 

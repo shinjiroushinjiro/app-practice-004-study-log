@@ -1,10 +1,12 @@
 // ブラウザの保存場所（localStorage）への読み書き。ここ以外では localStorage を触らない。
-import type { Goal, GoalInput } from './goals.ts'
+import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES } from './goals.ts'
+import type { Goal, GoalInput, GoalSettings } from './goals.ts'
 import { SUBJECTS, toDateString } from './records.ts'
 import type { StudyRecord } from './records.ts'
 
 export const STORAGE_KEY = 'study-log.records'
 export const GOAL_KEY = 'study-log.goal'
+export const SETTINGS_KEY = 'study-log.goal-settings'
 
 function isRecord(value: unknown): value is StudyRecord {
   if (typeof value !== 'object' || value === null) return false
@@ -70,4 +72,33 @@ export function saveGoal(input: GoalInput): Goal {
   const goal = { ...input, startDate }
   localStorage.setItem(GOAL_KEY, JSON.stringify(goal))
   return goal
+}
+
+// 教科も時間も 1 つ以上あり、知っている値だけなら正しい
+function isGoalSettings(value: unknown): value is GoalSettings {
+  if (typeof value !== 'object' || value === null) return false
+  const s = value as Partial<GoalSettings>
+  return (
+    Array.isArray(s.subjects) &&
+    s.subjects.length > 0 &&
+    s.subjects.every((id) => SUBJECTS.some((subject) => subject.id === id)) &&
+    Array.isArray(s.minutes) &&
+    s.minutes.length > 0 &&
+    s.minutes.every((m) => GOAL_MINUTES.includes(m))
+  )
+}
+
+// 今日の目標の設定を読む。まだ決めていなければ最初の内容。壊れていたらエラーにする。
+export function loadGoalSettings(): GoalSettings {
+  const text = localStorage.getItem(SETTINGS_KEY)
+  if (text === null) return DEFAULT_GOAL_SETTINGS
+  const data: unknown = JSON.parse(text)
+  if (!isGoalSettings(data)) throw new Error('保存されている設定の形がちがいます')
+  return data
+}
+
+export function saveGoalSettings(settings: GoalSettings): GoalSettings {
+  loadGoalSettings() // 壊れた中身を、上書きして消さない
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
+  return settings
 }
