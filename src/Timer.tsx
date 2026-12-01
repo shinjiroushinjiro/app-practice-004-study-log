@@ -13,13 +13,17 @@ import { elapsedSeconds, formatElapsed } from './timer.ts'
 import type { TimerState } from './timer.ts'
 import { useSubjects } from './useSubjects.ts'
 
-function SubjectButtons(props: { value: SubjectId | null; onChange: (id: SubjectId) => void }) {
+function SubjectButtons(props: {
+  value: SubjectId | null
+  keep?: SubjectId // 非表示でも出す教科
+  onChange: (id: SubjectId) => void
+}) {
   const { shown } = useSubjects()
   return (
     <fieldset>
       <legend>教科</legend>
       <div className="choices">
-        {shown(props.value ? [props.value] : []).map((s) => (
+        {shown([props.value, props.keep].filter((id): id is SubjectId => !!id)).map((s) => (
           <button
             key={s.id}
             type="button"
@@ -81,7 +85,7 @@ function Confirm({
         </p>
       )}
       {measured < 1 && <p className="error">1分より短い時間でした。</p>}
-      <SubjectButtons value={subject} onChange={setSubject} />
+      <SubjectButtons value={subject} keep={timer.subject} onChange={setSubject} />
       <label>
         勉強した分（1〜{MAX_MINUTES}）
         <input
@@ -125,13 +129,14 @@ function Confirm({
 
 type Props = {
   timer: TimerState | null
+  goalSubject?: SubjectId // 今日の目標の教科。非表示でもはかれるようにする
   onStart: (subject: SubjectId) => void
   onStop: (startedAt: string) => void
   onSave: (record: StudyRecord) => void
   onDiscard: (startedAt: string) => void
 }
 
-export default function Timer({ timer, onStart, onStop, onSave, onDiscard }: Props) {
+export default function Timer({ timer, goalSubject, onStart, onStop, onSave, onDiscard }: Props) {
   const { nameOf } = useSubjects()
   const [subject, setSubject] = useState<SubjectId | null>(null)
   const [now, setNow] = useState(() => Date.now())
@@ -172,7 +177,7 @@ export default function Timer({ timer, onStart, onStop, onSave, onDiscard }: Pro
         </>
       ) : (
         <>
-          <SubjectButtons value={subject} onChange={setSubject} />
+          <SubjectButtons value={subject} keep={goalSubject} onChange={setSubject} />
           <p className="timer-time">00:00</p>
           <button
             type="button"

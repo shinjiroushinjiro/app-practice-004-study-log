@@ -26,7 +26,7 @@ type Props = {
 export default function WeekSummary({ records, goals }: Props) {
   const { nameOf, shown: shownSubjects } = useSubjects()
   // 曜日ごとのグラフで見る教科
-  const [selected, setSelected] = useState<SubjectId | 'all'>('all')
+  const [picked, setSelected] = useState<SubjectId | 'all'>('all')
   const [today, setToday] = useState(() => toDateString(new Date()))
 
   // 画面を開いたまま日や週が変わることがあるので、次のときに「今日」を取り直す:
@@ -49,6 +49,10 @@ export default function WeekSummary({ records, goals }: Props) {
   const thisWeek = recordsIn(records, dates)
   // 月曜の 1 日前（前の週の日曜）がある週が、前の週
   const lastWeek = recordsIn(records, weekDates(dayBefore(dates[0])))
+
+  // 選んでいた教科のボタンが無くなったら、「全部」に戻す
+  const choices = shownSubjects(thisWeek.map((r) => r.subject))
+  const selected = choices.some((s) => s.id === picked) ? picked : 'all'
 
   const shown = selected === 'all' ? thisWeek : thisWeek.filter((r) => r.subject === selected)
   const days = dates.map((date) => totalMinutes(shown.filter((r) => r.date === date)))
@@ -97,7 +101,7 @@ export default function WeekSummary({ records, goals }: Props) {
         >
           全部
         </button>
-        {shownSubjects(thisWeek.map((r) => r.subject)).map((s) => (
+        {choices.map((s) => (
           <button
             key={s.id}
             type="button"

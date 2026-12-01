@@ -11,6 +11,7 @@ import {
   parseDuration,
   toDateString,
 } from './records.ts'
+import type { DailyGoals } from './goals.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
 
@@ -49,9 +50,10 @@ function NumberField({ label, value, onChange, onFocus }: NumberFieldProps) {
 type Props = {
   // 保存できたら true を返す
   onAdd: (record: StudyRecord) => boolean
+  goals: DailyGoals | null // 日ごとの目標
 }
 
-export default function AddRecord({ onAdd }: Props) {
+export default function AddRecord({ onAdd, goals }: Props) {
   const { nameOf, shown } = useSubjects()
   const [subject, setSubject] = useState<SubjectId | null>(null)
   const [choice, setChoice] = useState<number | 'other' | null>(null)
@@ -72,6 +74,9 @@ export default function AddRecord({ onAdd }: Props) {
   const date = dateMode === 'today' ? today : dateMode === 'yesterday' ? dayBefore(today) : typedDate
   const dateIsValid = date !== null && date >= oldestDate(today) && date <= today
   const ready = subject !== null && minutes !== null && dateIsValid
+  // 非表示でも、選んでいる教科と、その日の目標の教科は選べるようにする
+  const goalSubject = date === null ? undefined : goals?.[date]?.subject
+  const keep = [subject, goalSubject].filter((id): id is SubjectId => !!id)
 
   // 「ほかの日」で、月と日を入れたのに使えないときの知らせ
   let dateError = ''
@@ -164,7 +169,7 @@ export default function AddRecord({ onAdd }: Props) {
       <fieldset>
         <legend>教科</legend>
         <div className="choices">
-          {shown().map((s) => (
+          {shown(keep).map((s) => (
             <button
               key={s.id}
               type="button"

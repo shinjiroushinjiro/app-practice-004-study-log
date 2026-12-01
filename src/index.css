@@ -67,7 +67,9 @@ label input {
 }
 
 .choice {
-  padding: 0 2px;
+  padding: 0;
+  font-size: 0.9em;
+  white-space: nowrap; /* 「その他」が 2 行に分かれないように */
 }
 
 .choices.three {

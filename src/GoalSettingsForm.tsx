@@ -3,6 +3,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { GOAL_MINUTES } from './goals.ts'
 import type { GoalSettings } from './goals.ts'
+import { SUBJECTS } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
 
 type Props = {
@@ -19,8 +20,10 @@ function toggle<T>(list: T[], value: T): T[] {
 export default function GoalSettingsForm({ settings, appliesToday, onSave }: Props) {
   const { shown } = useSubjects()
   const items = shown() // 表示している項目だけを選べる
-  // 非表示にした項目のチェックは、外して扱う
-  const checked = settings.subjects.filter((id) => items.some((s) => s.id === id))
+  // 画面には表示している項目だけを出す。チェックした教科が全部非表示なら、
+  // 実際の目標の作り方に合わせて、全部にチェックを付けて見せる
+  const visibleChecked = settings.subjects.filter((id) => items.some((s) => s.id === id))
+  const checked = visibleChecked.length > 0 ? visibleChecked : items.map((s) => s.id)
   const [subjects, setSubjects] = useState(checked)
   const [minutes, setMinutes] = useState(settings.minutes)
 
@@ -42,7 +45,10 @@ export default function GoalSettingsForm({ settings, appliesToday, onSave }: Pro
     if (!ready) return
     // チェックした順ではなく、画面に並んでいる順で保存する
     onSave({
-      subjects: items.map((s) => s.id).filter((id) => subjects.includes(id)),
+      // 非表示の項目のチェックは、そのまま残す（再表示したときに戻るように）
+      subjects: SUBJECTS.map((s) => s.id).filter((id) =>
+        items.some((s) => s.id === id) ? subjects.includes(id) : settings.subjects.includes(id),
+      ),
       minutes: GOAL_MINUTES.filter((m) => minutes.includes(m)),
     })
   }

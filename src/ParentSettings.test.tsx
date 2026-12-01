@@ -7,6 +7,7 @@ import {
   addRecord,
   loadDailyGoals,
   loadDisplay,
+  loadGoalSettings,
   loadRecords,
   saveDisplay,
   saveGoal,
@@ -135,4 +136,45 @@ test('別のタブで表示の設定が変わったら、画面もそろう', ()
   })
   expect(screen.getByRole('button', { name: 'テスト' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: '国語' })).not.toBeInTheDocument()
+})
+
+test('今日の目標の教科は、非表示でも記録とはかるボタンに残る', () => {
+  saveDisplay({ visible: ['shakai'], mathName: '算数' })
+  saveGoal({ title: '架空の目標' })
+  render(<App />).unmount() // 今日の目標が「社会」になる
+  saveDisplay({ visible: ['kokugo'], mathName: '算数' })
+  render(<App />)
+  expect(screen.getByRole('button', { name: '社会' })).toBeInTheDocument()
+  press('あとから入力')
+  expect(screen.getByRole('button', { name: '社会' })).toBeInTheDocument()
+})
+
+test('「あとから入力」で選んだ教科が非表示になっても、ボタンは残る', () => {
+  render(<App />)
+  press('あとから入力')
+  press('社会')
+  saveDisplay({ visible: ['kokugo'], mathName: '算数' })
+  act(() => {
+    window.dispatchEvent(new Event('storage'))
+  })
+  expect(screen.getByRole('button', { name: '社会' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('目標の設定を保存しても、非表示の教科のチェックは残る', () => {
+  saveDisplay({ visible: ['kokugo', 'sansu'], mathName: '算数' })
+  render(<App />)
+  press(/目標を決める/)
+  press(/今日の目標の設定/)
+  check('30分')
+  press('決める')
+  expect(loadGoalSettings().subjects).toEqual(['kokugo', 'sansu', 'eigo', 'rika', 'shakai'])
+})
+
+test('チェックした教科が全部非表示なら、表示中の全部にチェックを付けて見せる', () => {
+  saveDisplay({ visible: ['test', 'other'], mathName: '算数' })
+  render(<App />)
+  press(/目標を決める/)
+  press(/今日の目標の設定/)
+  expect(screen.getByRole('checkbox', { name: 'テスト' })).toBeChecked()
+  expect(screen.getByRole('checkbox', { name: 'その他' })).toBeChecked()
 })

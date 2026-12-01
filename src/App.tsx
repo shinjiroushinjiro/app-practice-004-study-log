@@ -401,6 +401,7 @@ export default function App() {
             {!data.broken && !timerData.broken && (
               <Timer
                 timer={timerData.timer}
+                  goalSubject={todayGoal?.subject}
                 onStart={(subject: SubjectId) => {
                   setNotice('')
                   changeTimer(() => startTimer(subject))
@@ -499,7 +500,7 @@ export default function App() {
             {/* 読めないときは、「記録が無い」ように見せず、入力も出さない */}
             {!data.broken && (
               <>
-                <AddRecord onAdd={add} />
+                <AddRecord onAdd={add} goals={dailyData.goals} />
                 <RecordList
                   records={data.records}
                   onDelete={(id) => change(() => deleteRecord(id))}
