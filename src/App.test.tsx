@@ -250,3 +250,35 @@ test('一覧は、入力が新しい順に 10 件まで', () => {
   expect(items[0]).toHaveTextContent('11分')
   expect(items[9]).toHaveTextContent('理科 2分')
 })
+
+test('一言メモは前後の空白を取って保存し、一覧に出して、欄を空にする', () => {
+  openForm()
+  press('国語')
+  press('5分')
+  type('一言メモ（まとめの紙にのります）', '　漢字をもう一回 ')
+  press('記録する')
+  expect(loadRecords()[0].memo).toBe('漢字をもう一回')
+  expect(screen.getByText('漢字をもう一回')).toBeInTheDocument()
+  expect(screen.getByLabelText('一言メモ（まとめの紙にのります）')).toHaveValue('')
+})
+
+test('メモが空白だけなら、memo の項目を作らない', () => {
+  openForm()
+  press('国語')
+  press('5分')
+  type('一言メモ（まとめの紙にのります）', ' 　 ')
+  press('記録する')
+  expect(loadRecords()[0]).not.toHaveProperty('memo')
+})
+
+test('保存できなかったときは、打ったメモを残す', () => {
+  openForm()
+  press('国語')
+  press('5分')
+  type('一言メモ（まとめの紙にのります）', 'つぎは音読')
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+    throw new Error('いっぱい')
+  })
+  press('記録する')
+  expect(screen.getByLabelText('一言メモ（まとめの紙にのります）')).toHaveValue('つぎは音読')
+})

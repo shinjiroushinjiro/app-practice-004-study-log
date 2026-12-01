@@ -12,7 +12,8 @@ function isRecord(value: unknown): value is StudyRecord {
     SUBJECTS.some((s) => s.id === r.subject) &&
     typeof r.minutes === 'number' &&
     typeof r.date === 'string' &&
-    typeof r.createdAt === 'string'
+    typeof r.createdAt === 'string' &&
+    (r.memo === undefined || typeof r.memo === 'string')
   )
 }
 

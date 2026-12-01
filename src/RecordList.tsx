@@ -33,6 +33,7 @@ export default function RecordList({ records, onDelete }: Props) {
             <li key={record.id} style={{ borderLeftColor: subject.color }}>
               <span>
                 {text}
+                {record.memo && <span className="memo">{record.memo}</span>}
                 {isLater(record) && (
                   <span className="later">
                     あとで記録（{formatDate(toDateString(new Date(record.createdAt)))}に入力）
