@@ -7,6 +7,7 @@ import { SUBJECTS } from './records.ts'
 
 type Props = {
   settings: GoalSettings // 今の設定
+  appliesToday: boolean // 決めると、今日の目標も作り直すか
   onSave: (settings: GoalSettings) => void
 }
 
@@ -15,7 +16,7 @@ function toggle<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter((v) => v !== value) : [...list, value]
 }
 
-export default function GoalSettingsForm({ settings, onSave }: Props) {
+export default function GoalSettingsForm({ settings, appliesToday, onSave }: Props) {
   const [subjects, setSubjects] = useState(settings.subjects)
   const [minutes, setMinutes] = useState(settings.minutes)
 
@@ -76,7 +77,11 @@ export default function GoalSettingsForm({ settings, onSave }: Props) {
         </div>
       </fieldset>
 
-      <p>変えた内容は、まだ目標が決まっていない日から使います。</p>
+      <p>
+        {appliesToday
+          ? '「決める」を押すと、今日の目標から変わります。'
+          : '変えた内容は、まだ目標が決まっていない日から使います。'}
+      </p>
       {!ready && <p className="summary">{missing.join('と')}を 1 つ以上えらんでね。</p>}
       {ready && changed && <p className="summary">「決める」を押すまで、変わりません。</p>}
       <button type="submit" className="primary" disabled={!ready}>

@@ -154,3 +154,11 @@ export function skipGoal(date: string, index: number) {
   const next = { ...goals, [date]: { ...goal, skipped: [...skipped, index] } }
   localStorage.setItem(DAILY_KEY, JSON.stringify(next))
 }
+
+// その日の目標を作り直す。使ったスキップの回数が戻らないように、skipped は残す。
+export function replaceDailyGoal(date: string, goal: DailyGoal) {
+  const goals = loadDailyGoals() // 直前に読み直す
+  const skipped = goals[date]?.skipped
+  const next = { ...goals, [date]: { ...goal, ...(skipped && { skipped }) } }
+  localStorage.setItem(DAILY_KEY, JSON.stringify(next))
+}

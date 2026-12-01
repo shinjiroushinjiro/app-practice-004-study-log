@@ -23,6 +23,7 @@ import {
   loadGoal,
   loadGoalSettings,
   loadRecords,
+  replaceDailyGoal,
   saveGoal,
   saveGoalSettings,
   skipGoal,
@@ -216,10 +217,20 @@ export default function App() {
     }
   }
 
+  // 初日（大きい目標を決めた日）で、まだ 1 つも達成していなければ、
+  // 設定の変更を今日の目標にも使う
+  const canRemake =
+    goalData.goal?.startDate === today &&
+    todayGoal !== undefined &&
+    !data.broken &&
+    judgeGoals(todayGoal, recordsIn(data.records, [today])).every((g) => !g.done)
+
   // 設定を保存して「目標を決める」に戻る。失敗したら、選んだ画面のまま知らせる。
   function decideSettings(settings: GoalSettings) {
     try {
-      setSettingsData({ settings: saveGoalSettings(settings), error: '' })
+      const saved = saveGoalSettings(settings)
+      if (canRemake) replaceDailyGoal(today, createDailyGoal(saved))
+      setSettingsData({ settings: saved, error: '' })
       setNotice('今日の目標の設定を決めました。')
       setScreen('goal')
     } catch {
@@ -316,6 +327,7 @@ export default function App() {
             <GoalSettingsForm
               key={JSON.stringify(settingsData.settings)}
               settings={settingsData.settings}
+              appliesToday={canRemake}
               onSave={decideSettings}
             />
           )}
