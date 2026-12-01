@@ -242,8 +242,10 @@ h3 {
 .tabs {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
+  /* 左右は、内容の枠（本体の余白 12px の内側、最大 420px）の端にそろえる */
+  left: 12px;
+  right: 12px;
+  box-sizing: border-box;
   display: flex;
   gap: 8px;
   max-width: 420px;
