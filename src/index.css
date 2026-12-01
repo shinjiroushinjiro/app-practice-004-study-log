@@ -413,3 +413,18 @@ main:has(.tabs) {
 .week-flowers .flower {
   max-width: 100%;
 }
+
+/* 花畑の絵。画面の幅に合わせ、高すぎる画面ではタブに隠れない高さにする */
+.garden {
+  display: block;
+  width: 100%;
+  max-height: 65vh;
+  border-radius: 8px;
+}
+
+.garden-note {
+  margin: 0;
+  font-size: 0.85em;
+  text-align: center;
+  color: #555;
+}

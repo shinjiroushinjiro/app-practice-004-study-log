@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import AddRecord from './AddRecord.tsx'
 import ClearedPopup from './ClearedPopup.tsx'
 import Flower from './Flower.tsx'
+import Garden from './Garden.tsx'
 import type { Cleared } from './ClearedPopup.tsx'
 import GoalForm from './GoalForm.tsx'
 import GoalSettingsForm from './GoalSettingsForm.tsx'
@@ -109,7 +110,14 @@ function useToday(): string {
   return today
 }
 
-type Screen = 'today' | 'add' | 'week' | 'goal' | 'goal-settings'
+type Screen = 'today' | 'add' | 'week' | 'garden' | 'goal' | 'goal-settings'
+
+// 下のタブ。「花畑」は一番右
+const TABS: { screen: Screen; label: string }[] = [
+  { screen: 'today', label: '今日' },
+  { screen: 'week', label: '1週間' },
+  { screen: 'garden', label: '花畑' },
+]
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>('today')
@@ -334,23 +342,24 @@ export default function App() {
         <ClearedPopup cleared={cleared} today={today} onClose={() => setCleared(null)} />
       )}
 
+      {/* 読めないときは、花が無いように見せない */}
+      {screen === 'garden' && !data.broken && dailyData.goals && (
+        <Garden records={data.records} goals={dailyData.goals} today={today} />
+      )}
+
       {/* 入力中は出さない。日付の「今日」ボタンと、タブの「今日」を押しまちがえないため */}
-      {(screen === 'today' || screen === 'week') && (
+      {TABS.some((tab) => tab.screen === screen) && (
         <nav className="tabs">
-          <button
-            type="button"
-            aria-current={screen === 'today' ? 'page' : undefined}
-            onClick={() => setScreen('today')}
-          >
-            今日
-          </button>
-          <button
-            type="button"
-            aria-current={screen === 'week' ? 'page' : undefined}
-            onClick={() => setScreen('week')}
-          >
-            1週間
-          </button>
+          {TABS.map((tab) => (
+            <button
+              key={tab.screen}
+              type="button"
+              aria-current={screen === tab.screen ? 'page' : undefined}
+              onClick={() => setScreen(tab.screen)}
+            >
+              {tab.label}
+            </button>
+          ))}
         </nav>
       )}
     </main>
