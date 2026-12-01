@@ -31,7 +31,7 @@ function pass(minutes: number) {
 }
 
 function minuteInput() {
-  return screen.getByLabelText(/勉強した分/)
+  return screen.getByLabelText('分')
 }
 
 function start() {
@@ -158,7 +158,7 @@ test('保存できなかったら、直した内容を残す', () => {
   })
   press('記録する')
   expect(screen.getByRole('alert')).toHaveTextContent('保存できませんでした')
-  expect(minuteInput()).toHaveValue('5')
+  expect(area().getByRole('button', { name: '5分' })).toHaveAttribute('aria-pressed', 'true')
   expect(loadTimer()).not.toBeNull()
 })
 
@@ -175,6 +175,7 @@ test('分の欄で Enter を押しても、記録しない', () => {
   start()
   pass(5)
   press('おわる')
+  press('他')
   // preventDefault されると、fireEvent は false を返す
   expect(fireEvent.keyDown(minuteInput(), { key: 'Enter' })).toBe(false)
 })
@@ -237,7 +238,7 @@ test('一時停止中におわると、止めた時点までの時間になる',
   press('一時停止')
   pass(60)
   press('おわる')
-  expect(minuteInput()).toHaveValue('5')
+  expect(area().getByRole('button', { name: '5分' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('二度押しでは、一時停止や再開にならない', () => {

@@ -13,19 +13,17 @@ import ReportSheet from './ReportSheet.tsx'
 import Tabs from './Tabs.tsx'
 import TodayScreen from './TodayScreen.tsx'
 import WeekSummary from './WeekSummary.tsx'
+import { TITLES } from './screens.ts'
 import type { Screen } from './screens.ts'
 import { useStudyData } from './useStudyData.ts'
 import { DisplayContext } from './useSubjects.ts'
 
-// 上に「もどる」と画面の名前がある画面の、共通の部分
-function BackHeader({ title, onBack }: { title?: string; onBack: () => void }) {
+// 上に「もどる」がある画面の、共通の部分
+function BackButton({ onBack }: { onBack: () => void }) {
   return (
-    <>
-      <button type="button" onClick={onBack}>
-        もどる
-      </button>
-      {title && <h2 className="screen-title">{title}</h2>}
-    </>
+    <button type="button" onClick={onBack}>
+      もどる
+    </button>
   )
 }
 
@@ -47,10 +45,13 @@ export default function App() {
     setScreen(next)
   }
 
+  // はかり終わった後の入力欄は「今日」の画面だが、何の画面か分かる見出しにする
+  const confirming = screen === 'today' && !!study.timerData.timer?.stoppedAt && !data.broken
+
   return (
     <DisplayContext value={display}>
       <main>
-        <h1>勉強きろく</h1>
+        <h1>{confirming ? 'はかった時間を記録' : TITLES[screen]}</h1>
         <ErrorMessages
           messages={[
             data.error,
@@ -68,7 +69,7 @@ export default function App() {
 
         {screen === 'add' && (
           <>
-            <BackHeader onBack={() => go(addFrom)} />
+            <BackButton onBack={() => go(addFrom)} />
             {/* 読めないときは、「記録が無い」ように見せず、入力も出さない */}
             {!data.broken && (
               <>
@@ -81,7 +82,7 @@ export default function App() {
 
         {screen === 'goal' && (
           <>
-            <BackHeader title="目標を決める" onBack={() => go('today')} />
+            <BackButton onBack={() => go('today')} />
             {!goalData.broken && (
               <GoalForm
                 // 別のタブで目標が変わったら、入力欄を作り直す（古い内容で上書きしないため）
@@ -100,7 +101,7 @@ export default function App() {
 
         {screen === 'goal-settings' && (
           <>
-            <BackHeader title="今日の目標の設定" onBack={() => go('goal')} />
+            <BackButton onBack={() => go('goal')} />
             {settingsData.settings && (
               <GoalSettingsForm
                 key={JSON.stringify([settingsData.settings, display.visible])}
@@ -137,7 +138,7 @@ export default function App() {
 
         {screen === 'parents' && (
           <>
-            <BackHeader title="保護者の方へ" onBack={() => go('report')} />
+            <BackButton onBack={() => go('report')} />
             {!displayData.broken && (
               <ParentSettings display={display} onChange={study.changeDisplay} />
             )}
@@ -150,7 +151,6 @@ export default function App() {
             <Garden records={data.records} goals={dailyData.goals} today={today} />
           ) : (
             <>
-              <h2 className="screen-title">花畑</h2>
               <p>今は花畑を出せません。</p>
             </>
           ))}

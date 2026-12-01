@@ -1,4 +1,5 @@
 // 「今日」の画面。上から、大きい目標、今日の目標、今日咲いた花、計測（主役）。
+// はかり終わった後は、記録の入力欄だけを出す。
 import Flower from './Flower.tsx'
 import Timer from './Timer.tsx'
 import TodayGoal from './TodayGoal.tsx'
@@ -16,23 +17,26 @@ type Props = {
 export default function TodayScreen({ study, notice, onNotice, go }: Props) {
   const { data, goalData, timerData, today, todayGoal, todayFlowers } = study
 
+  // はかり終わって記録するまでは、入力の欄だけにする
+  const confirming = !!timerData.timer?.stoppedAt && !data.broken && !timerData.broken
+
   return (
     <>
-      {!goalData.broken && (
+      {!confirming && !goalData.broken && (
         <button type="button" className="big-goal" onClick={() => go('goal')}>
           <span>{goalData.goal?.title ?? '目標を決める。ここを押してね！'}</span>
           <span aria-hidden="true">&gt;</span>
         </button>
       )}
       {/* 記録が読めないときは、「0/3」のように見せない */}
-      {todayGoal && !data.broken && !goalData.broken && (
+      {!confirming && todayGoal && !data.broken && !goalData.broken && (
         <TodayGoal
           goal={todayGoal}
           records={recordsIn(data.records, [today])}
           onSkip={study.skip}
         />
       )}
-      {todayFlowers.length > 0 && (
+      {!confirming && todayFlowers.length > 0 && (
         <section className="today-flowers" aria-label="今日咲いた花">
           <h2>今日咲いた花</h2>
           <p className="flowers">

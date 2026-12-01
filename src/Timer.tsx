@@ -2,46 +2,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { DailyGoals } from './goals.ts'
-import {
-  MAX_MEMO_LENGTH,
-  MAX_MINUTES,
-  formatDate,
-  parseMinutes,
-  toDateString,
-} from './records.ts'
+import { MAX_MINUTES, formatDate, toDateString } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
 import { elapsedSeconds, formatElapsed } from './timer.ts'
 import type { TimerState } from './timer.ts'
 import { useSubjects } from './useSubjects.ts'
+import { MemoField, SubjectPicker, TimePicker } from './RecordFields.tsx'
+import { EMPTY_TIME, minutesOf, timeValueOf } from './recordInput.ts'
 
-function SubjectButtons(props: {
-  value: SubjectId | null
-  keep: (SubjectId | undefined)[] // 非表示でも出す教科
-  onChange: (id: SubjectId) => void
-}) {
-  const { shown } = useSubjects()
-  return (
-    <fieldset>
-      <legend>教科</legend>
-      <div className="choices">
-        {shown([props.value, ...props.keep].filter((id): id is SubjectId => !!id)).map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            className="choice subject"
-            style={{ borderBottomColor: s.color }}
-            aria-pressed={props.value === s.id}
-            onClick={() => props.onChange(s.id)}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  )
-}
-
-// 止めた後、記録する前に直す欄
+// 止めた後、記録する前に直す欄。「あとから入力」と同じ形にする
 function Confirm({
   timer,
   goals,
@@ -59,11 +28,14 @@ function Confirm({
   const tooLong = measured > MAX_MINUTES // 止め忘れかもしれない
   // 押しまちがいに気づけるように、教科は最初から選んでおかない
   const [subject, setSubject] = useState<SubjectId | null>(null)
-  // 使えない時間のときは、空にして入れ直してもらう
-  const [minuteText, setMinuteText] = useState(measured >= 1 && !tooLong ? String(measured) : '')
+  // はかった時間を最初から選んでおく。使えない時間のときは、空の欄で入れ直してもらう
+  const [time, setTime] = useState(() =>
+    measured >= 1 && !tooLong ? timeValueOf(measured) : { ...EMPTY_TIME, choice: 'other' as const },
+  )
   const [memoText, setMemoText] = useState('')
-  const minutes = parseMinutes(minuteText)
+  const minutes = minutesOf(time)
   const date = toDateString(new Date(timer.startedAt))
+  const goalSubject = goals?.[date]?.subject
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -82,7 +54,6 @@ function Confirm({
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <p className="summary">{formatDate(date)}にはかった時間をたしかめてね。</p>
       {tooLong && (
         <p className="error">
           {MAX_MINUTES}分より長くなっています。止め忘れていたら、勉強した分を入れてね。
@@ -90,39 +61,19 @@ function Confirm({
       )}
       {measured < 1 && <p className="error">1分より短い時間でした。</p>}
       {/* はかり始めた日の目標の教科は、非表示でも選べる */}
-      <SubjectButtons value={subject} keep={[goals?.[date]?.subject]} onChange={setSubject} />
-      <label>
-        勉強した分（1〜{MAX_MINUTES}）
-        <input
-          type="text"
-          inputMode="numeric"
-          value={minuteText}
-          onChange={(e) => setMinuteText(e.target.value)}
-          // 確定のつもりの Enter で、記録されないようにする
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') e.preventDefault()
-          }}
-        />
-      </label>
-      <label>
-        一言メモ（まとめの紙にのります。{MAX_MEMO_LENGTH}文字まで）
-        <input
-          type="text"
-          maxLength={MAX_MEMO_LENGTH}
-          value={memoText}
-          onChange={(e) => setMemoText(e.target.value)}
-          // 書いている途中で Enter を押しても、記録されないようにする
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') e.preventDefault()
-          }}
-        />
-      </label>
+      <SubjectPicker value={subject} keep={goalSubject ? [goalSubject] : []} onChange={setSubject} />
+      <TimePicker value={time} onChange={setTime} />
+      <fieldset>
+        <legend>日付</legend>
+        {formatDate(date)}（はかり始めた日）
+      </fieldset>
+      <MemoField value={memoText} onChange={setMemoText} />
       <p className="summary">
         {minutes === null
-          ? `分を 1〜${MAX_MINUTES} で入れてね。`
+          ? '時間を入れてね。'
           : subject === null
             ? '教科をえらんでね。'
-            : `${nameOf(subject)} ${minutes}分`}
+            : `${formatDate(date)}の ${nameOf(subject)} ${minutes}分`}
       </p>
       <button type="submit" className="primary" disabled={subject === null || minutes === null}>
         記録する
@@ -176,7 +127,8 @@ export default function Timer({
   const seconds = timer ? elapsedSeconds(timer, now) : 0
 
   return (
-    <section className="timer" aria-label="時間をはかる">
+    // 止めた後は入力の欄なので、タイマーの置き方（余った高さの真ん中）にしない
+    <section className={timer?.stoppedAt ? undefined : 'timer'} aria-label="時間をはかる">
       {timer?.stoppedAt ? (
         <Confirm
           key={timer.startedAt}

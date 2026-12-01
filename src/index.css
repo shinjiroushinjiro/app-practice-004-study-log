@@ -9,19 +9,11 @@ main {
   padding: 8px 16px;
 }
 
-/* タイトルの上下の余白を詰める。中央にそろえるのは、アプリの名前だけ */
-h1,
-.screen-title {
-  margin: 0 0 8px;
-}
-
+/* 画面の一番上の見出し。上下の余白を詰める */
 h1 {
+  margin: 0 0 8px;
   font-size: 1.5em;
   text-align: center;
-}
-
-.screen-title {
-  font-size: 1.2em;
 }
 
 button,
@@ -525,7 +517,6 @@ main:has(.tabs) {
 
   /* 画面の上の知らせは紙に出さない（欠けた内容は、紙の中に書く） */
   main > [role='alert'],
-  main > h1,
   .tabs,
   .no-print {
     /* 後ろに書いた見た目の指定に、打ち消されないようにする */
@@ -566,7 +557,8 @@ main:has(.tabs) {
 }
 
 .timer-time {
-  margin: 4px 0;
+  /* 下の「はかる」と近すぎないように、画面の高さに合わせて空ける */
+  margin: 4px 0 clamp(16px, 5vh, 40px);
   line-height: 1.15;
   font-size: clamp(4em, 25vw, 6.4em);
   font-weight: bold;
@@ -621,7 +613,7 @@ main:has(.tabs) {
   }
 
   .timer-time {
-    margin: 0;
+    margin: 0 0 12px;
     font-size: 3.8em;
   }
 

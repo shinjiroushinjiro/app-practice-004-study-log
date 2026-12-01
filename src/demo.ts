@@ -1,0 +1,82 @@
+// 開発中に画面を確かめるための、架空のテスト用の記録。公開する版（build）には入らない。
+// http://localhost:5173/?demo=on で入れ、?demo=off で入れる前の内容に戻す。
+import type { DailyGoals } from './goals.ts'
+import { dayBefore, toDateString } from './records.ts'
+import type { StudyRecord, SubjectId } from './records.ts'
+import { replaceWithDemo, restoreFromDemo } from './storage.ts'
+
+// 過去の 37 日は 4 輪ずつ（目標 3 つ + 特別な花）、今日は 2 輪で、合わせて 150 輪
+const PAST_DAYS = 37
+
+const SUBJECT_CYCLE: SubjectId[] = ['kokugo', 'sansu', 'eigo', 'rika', 'shakai']
+
+const MEMOS = [
+  '（テスト）漢字を10こ練習した',
+  '（テスト）分数のたし算をふくしゅうした',
+  '（テスト）英単語を声に出して読んだ',
+  '（テスト）植物のつくりをノートにまとめた',
+  '（テスト）都道府県の場所をたしかめた',
+  // はみ出さないかを見るための、50 文字のメモ
+  '（テスト）長いメモ。算数の文章問題を図にかいて考えたら、前よりも早く答えが出せるようになりましたよ。',
+]
+
+export function demoData(now: Date) {
+  const today = toDateString(now)
+  const dates = [today]
+  for (let i = 0; i < PAST_DAYS; i++) dates.push(dayBefore(dates[i]))
+
+  const records: StudyRecord[] = []
+  const goals: DailyGoals = {}
+
+  dates.forEach((date, ago) => {
+    const subject = SUBJECT_CYCLE[ago % 5]
+    const another = SUBJECT_CYCLE[(ago + 2) % 5]
+    goals[date] = { totalMinutes: 10, subject, subjectMinutes: 10, memoTopic: 'review' }
+
+    const [year, month, day] = date.split('-').map(Number)
+    const later = ago > 0 && ago % 9 === 0 // ときどき「あとで記録」にする
+    const add = (n: number, s: SubjectId, minutes: number, memo?: string) => {
+      // 入力した日時。今日の分は、今より少し前にする
+      const createdAt =
+        ago === 0
+          ? new Date(now.getTime() - (3 - n) * 60_000)
+          : new Date(year, month - 1, day + (later ? 1 : 0), 17, n)
+      records.push({
+        id: `demo-${date}-${n}`,
+        subject: s,
+        minutes,
+        date,
+        createdAt: createdAt.toISOString(),
+        ...(memo && { memo }),
+      })
+    }
+
+    add(1, another, 10 + (ago % 3) * 5)
+    // 今日は一言メモを書かず、目標を 1 つ残す
+    add(2, subject, 10 + (ago % 4) * 5, ago === 0 ? undefined : MEMOS[ago % MEMOS.length])
+    // 目標ができた後の記録は花を増やさないので、時間の差を付けるのに足す
+    if (ago > 0 && ago % 4 === 0) add(3, ago % 8 === 0 ? 'test' : 'other', 30)
+  })
+
+  return {
+    records,
+    goal: { title: '（テスト）苦手な分数をできるようにする', startDate: dates[PAST_DAYS] },
+    goals,
+  }
+}
+
+export function runDemo(mode: string) {
+  if (mode === 'on') {
+    const ok = window.confirm(
+      '今の保存内容を控えて、架空のテスト用の記録に入れ替えます。よいですか？\n（?demo=off で元に戻せます）',
+    )
+    if (!ok) return
+    const { records, goal, goals } = demoData(new Date())
+    replaceWithDemo(records, goal, goals)
+  }
+  if (mode === 'off') {
+    window.alert(
+      restoreFromDemo() ? '入れる前の内容に戻しました。' : '戻す控えがありません。何も変えていません。',
+    )
+  }
+}

@@ -75,7 +75,6 @@ export default function Garden({ records, goals, today }: Props) {
 
   return (
     <section>
-      <h2 className="screen-title">花畑</h2>
       <svg className="garden" viewBox="0 0 360 480" role="img" aria-label={label}>
         <rect width={360} height={480} fill={view.grass === 'all' ? '#9ccc65' : '#a1795a'} />
         {view.grass === 'patch' && <ellipse cx={180} cy={300} rx={110} ry={85} fill="#9ccc65" />}

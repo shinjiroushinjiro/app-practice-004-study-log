@@ -66,7 +66,6 @@ export default function WeekSummary({ records, goals }: Props) {
 
   return (
     <section>
-      <h2 className="screen-title">1週間の記録</h2>
       <div className="week-box">
         <p className="week-total">
           今週 <strong>{totalMinutes(thisWeek)}分</strong>
