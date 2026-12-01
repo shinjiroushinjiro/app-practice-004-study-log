@@ -274,7 +274,7 @@ main:has(.tabs) {
   font-weight: bold;
 }
 
-/* 大きい目標。押せると分かるように、右に「>」を出す */
+/* 大きい目標。画面の中で目立つ大きさにして、押せると分かるように右に「>」を出す */
 .big-goal {
   display: flex;
   justify-content: space-between;
@@ -282,14 +282,25 @@ main:has(.tabs) {
   gap: 8px;
   width: 100%;
   margin-bottom: 12px;
-  padding: 8px 12px;
+  padding: 12px 14px;
+  border-color: #e3cf6b;
+  border-radius: 16px;
+  background: #fff8d6;
+  box-shadow: var(--shadow);
   text-align: left;
+  font-size: 1.3em;
   font-weight: bold;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
+/* 大きい目標は 2 行まで。長い分は「…」にして、「おわる」の位置を変えない（全文は押して開く画面で読む） */
 .big-goal span:first-child {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   min-width: 0;
+  overflow: hidden;
 }
 
 /* 別の画面を開くボタン。「決める」と押しまちがえないように、間を空ける */
@@ -336,24 +347,36 @@ main:has(.tabs) {
   display: flex;
   align-items: center;
   gap: 10px;
+  font-size: 0.8em; /* 見出しの行は細く */
   font-weight: bold;
 }
 
 .today-goal h2 {
   margin: 0;
+  font-size: 1em;
 }
 
-/* スキップは赤い丸。中の数字は「残り/全部」の回数 */
+/* スキップ: 小さな横長の丸（中の数字は「残り/全部」の回数）。見えない押せる範囲を上下に広げて約 44px にする */
 .today-goal .skip {
-  width: 44px;
-  height: 44px;
+  position: relative;
+  height: 28px;
+  min-height: 0;
   margin-left: auto;
-  padding: 0;
+  padding: 0 10px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 999px;
   background: #c62828;
   color: #fff;
-  font-weight: bold;
+  font-size: 0.95em;
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+/* 押せるときは、目標の文より目立たないように、薄い赤にする */
+.today-goal .skip:not(:disabled) {
+  border: 1px solid #e2b4b0;
+  background: #f8e1df;
+  color: #8c2f2a;
 }
 
 .today-goal .skip:disabled {
@@ -361,11 +384,18 @@ main:has(.tabs) {
   color: #333;
 }
 
+.today-goal .skip::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0; /* 上下だけ広げる。横は広げず、まわりの文字を押し間違えにくくする */
+}
+
+/* 目標の文は 1 行。画面が狭いときは、収まるように文字を小さくする（大きい目標より控えめ） */
 .today-goal .today-goal-text {
-  margin: 2px 0 0;
-  white-space: nowrap; /* 目標の文は 1 行 */
-  /* 画面が狭いときは、1 行に収まるように文字を小さくする */
-  font-size: clamp(0.95em, 5.2vw, 1.3em);
+  margin: 4px 0 0;
+  white-space: nowrap;
+  font-size: clamp(1em, 5vw, 1.15em);
+  font-weight: bold;
 }
 
 .today-goal .skip-note {
@@ -795,13 +825,6 @@ input {
   color: #fff;
 }
 
-.big-goal {
-  border-color: #e3cf6b;
-  border-radius: 16px;
-  background: #fff8d6;
-  box-shadow: var(--shadow);
-}
-
 /* 主なボタンは、丸くて押せる形に */
 .primary {
   min-height: 52px;
@@ -903,13 +926,6 @@ h1 {
   margin: 14px 0 24px;
 }
 
-/* 大きい目標は、画面の中で目立つ大きさにする */
-.big-goal {
-  padding: 12px 14px;
-  font-size: 1.3em;
-  line-height: 1.35;
-}
-
 /* 背の低い画面から中くらいの画面では詰めて、「おわる」がタブに隠れないようにする */
 @media screen and (max-height: 800px) {
   h1 {
@@ -965,14 +981,6 @@ h1 {
   }
 }
 
-/* 大きい目標は 2 行まで。長い分は「…」にして、「おわる」の位置を変えない（全文は押して開く画面で読む） */
-.big-goal span:first-child {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
 /* 大きい目標の欄。見た目は、ほかの入力欄に合わせる */
 textarea {
   display: block;
@@ -985,10 +993,6 @@ textarea {
   font: inherit;
   font-weight: normal;
   resize: none;
-}
-
-label + .primary {
-  margin-top: 14px;
 }
 
 /* ========== 間隔の決まり（どの画面も同じにする） ==========
@@ -1128,34 +1132,9 @@ main > .report + .primary {
   }
 }
 
-/* 今日の目標: 主役は目標の文。見出しの行は細く、スキップの丸は小さめにする */
-.today-goal .today-goal-head {
-  font-size: 0.8em;
-}
-
-.today-goal h2 {
-  font-size: 1em;
-}
-
-.today-goal .skip {
-  width: 36px;
-  height: 36px;
-  min-height: 0;
-}
-
-.today-goal .today-goal-text {
-  margin-top: 4px;
-  font-size: clamp(1.05em, 6vw, 1.5em);
-  font-weight: bold;
-}
-
-/* 目標の文は、大きい目標より控えめにする。下の余白は、見出しの上の余白と同じくらいにする */
+/* 下の余白は、見出しの上の余白と同じくらいにする */
 .today-goal {
   padding-bottom: 16px;
-}
-
-.today-goal .today-goal-text {
-  font-size: clamp(1em, 5vw, 1.15em);
 }
 
 @media screen and (max-height: 800px) {
@@ -1166,36 +1145,6 @@ main > .report + .primary {
   .today-goal .today-goal-text {
     font-size: 1.05em;
   }
-}
-
-/* スキップは横長にして、「今日の目標」と同じ行に並べる */
-.today-goal .skip {
-  width: auto;
-  padding: 0 14px;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-
-/* スキップは、目標の文より目立たないように、薄い赤にする（押せないときは灰色のまま） */
-.today-goal .skip:not(:disabled) {
-  border: 1px solid #e2b4b0;
-  background: #f8e1df;
-  color: #8c2f2a;
-}
-
-/* スキップの見た目は小さく。押せる範囲は、見えない分も広げて約 44px にする */
-.today-goal .skip {
-  position: relative;
-  height: 28px;
-  padding: 0 10px;
-  font-size: 0.95em;
-  font-weight: normal;
-}
-
-.today-goal .skip::after {
-  content: '';
-  position: absolute;
-  inset: -6px 0; /* 上下だけ広げる。横は広げず、まわりの文字を押し間違えにくくする */
 }
 
 /* 「おわる」「消す」の赤は、少しだけ抑える（白い字が読める濃さは保つ） */
