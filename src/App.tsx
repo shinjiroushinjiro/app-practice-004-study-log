@@ -250,13 +250,15 @@ export default function App() {
   }
 
   // 計測の保存先を書きかえて、画面もそろえる
-  function changeTimer(write: () => TimerState | null) {
+  function changeTimer(write: () => TimerState | null): boolean {
     try {
       setTimerData({ timer: write(), broken: false, error: '' })
       setData((current) => ({ ...current, error: '' }))
+      return true
     } catch {
       setTimerData(readTimer())
       setData((current) => ({ ...current, error: SAVE_ERROR }))
+      return false
     }
   }
 
@@ -268,13 +270,19 @@ export default function App() {
     if (now.broken || now.timer?.startedAt !== startedAt) {
       setTimerData(now)
       setData(readAll())
-      setNotice(TIMER_DONE_ELSEWHERE)
+      // 読めないときは、読み込みの知らせだけを出す
+      if (!now.broken) setNotice(TIMER_DONE_ELSEWHERE)
       return
     }
     // 前に記録できて計測が残っていた場合は、足さずに片付ける
     const saved = readAll().records.some((r) => r.id === record.id)
     if (!saved && !add(record)) return
-    changeTimer(() => clearTimer(startedAt))
+    if (!changeTimer(() => clearTimer(startedAt))) {
+      // 記録はできているので、「保存できませんでした」は出さない
+      setData((current) => ({ ...current, error: '' }))
+      setNotice('記録はできました。片付けができなかったので、もう一度「記録する」を押してね。')
+      return
+    }
     setNotice(
       saved
         ? TIMER_DONE_ELSEWHERE
@@ -310,7 +318,7 @@ export default function App() {
   function decideGoal(input: GoalInput) {
     try {
       setGoalData({ goal: saveGoal(input), broken: false, error: '' })
-      setScreen('today')
+      go('today')
     } catch {
       const now = readGoal()
       setGoalData(now.broken ? now : { ...now, error: SAVE_ERROR })
@@ -330,9 +338,16 @@ export default function App() {
   function decideSettings(settings: GoalSettings) {
     try {
       const saved = saveGoalSettings(settings)
-      if (canRemake) replaceDailyGoal(today, createDailyGoal(settingsFor(saved, display.visible)))
       setSettingsData({ settings: saved, error: '' })
-      setNotice('今日の目標の設定を決めました。')
+      let message = '今日の目標の設定を決めました。'
+      if (canRemake) {
+        try {
+          replaceDailyGoal(today, createDailyGoal(settingsFor(saved, display.visible)))
+        } catch {
+          message = '設定は決めました。今日の目標は、変えられませんでした。'
+        }
+      }
+      setNotice(message)
       setScreen('goal')
     } catch {
       const now = readSettings()
