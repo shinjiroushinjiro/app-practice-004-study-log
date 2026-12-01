@@ -240,12 +240,16 @@ export default function AddRecord({ onAdd }: Props) {
       </fieldset>
 
       <label>
-        一言メモ（まとめの紙にのります）
+        一言メモ（まとめの紙にのります。{MAX_MEMO_LENGTH}文字まで）
         <input
           type="text"
           maxLength={MAX_MEMO_LENGTH}
           value={memoText}
           onChange={(e) => setMemoText(e.target.value)}
+          // 書いている途中で Enter を押しても、記録されないようにする
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.preventDefault()
+          }}
         />
       </label>
 

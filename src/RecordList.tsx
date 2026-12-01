@@ -18,7 +18,8 @@ export default function RecordList({ records, onDelete }: Props) {
   const recent = recentRecords(records)
 
   function handleDelete(record: StudyRecord, text: string) {
-    if (window.confirm(`${text}\nこの記録を消しますか？`)) onDelete(record.id)
+    const memo = record.memo ? `\nメモ: ${record.memo}` : ''
+    if (window.confirm(`${text}${memo}\nこの記録を消しますか？`)) onDelete(record.id)
   }
 
   return (
