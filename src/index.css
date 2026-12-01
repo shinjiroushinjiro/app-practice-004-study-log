@@ -867,7 +867,8 @@ input {
 
 .tabs {
   border-radius: 18px 18px 0 0;
-  background: rgb(255 255 255 / 95%);
+  background: rgb(255 255 255 / 95%); /* 半透明のまま。下に記録の続きがあると分かる */
+  box-shadow: 0 -2px 8px rgb(0 0 0 / 15%); /* 上に影を出して、下に回り込んだ白い記録との境目を分かりやすくする */
 }
 
 .tabs button[aria-current='page'] {
