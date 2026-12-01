@@ -96,7 +96,7 @@ test('大きい目標を決めると、今日の目標が出る', () => {
   fireEvent.click(screen.getByRole('button', { name: /目標を決める/ }))
   fireEvent.change(screen.getByLabelText(/大きい目標/), { target: { value: '漢字' } })
   fireEvent.click(screen.getByRole('button', { name: '決める' }))
-  expect(card()).toHaveTextContent('0/3')
+  expect(card()).toHaveTextContent('残り3/3')
   expect(card()).toHaveTextContent('合計で5分勉強する')
 })
 
@@ -104,13 +104,13 @@ test('記録すると自動で達成になり、次の目標を出す', () => {
   start()
   addRecord(record('kokugo', 10, '2026-01-15'))
   const { unmount } = render(<App />)
-  expect(card()).toHaveTextContent('1/3')
+  expect(card()).toHaveTextContent('残り2/3')
   expect(card()).toHaveTextContent('算数を10分勉強する')
   unmount()
 
   addRecord(record('sansu', 10, '2026-01-15', 'できた'))
   render(<App />)
-  expect(card()).toHaveTextContent('3/3')
+  expect(card()).toHaveTextContent('残り0/3')
   expect(card()).toHaveTextContent('3つともできた')
 })
 
@@ -139,13 +139,13 @@ test('開いたまま日が変わると、次の日の目標になる', () => {
   start()
   addRecord(record('sansu', 10, '2026-01-15'))
   render(<App />)
-  expect(card()).toHaveTextContent('2/3')
+  expect(card()).toHaveTextContent('残り1/3')
 
   act(() => {
     vi.setSystemTime(new Date(2026, 0, 16, 0, 0))
     vi.advanceTimersByTime(60_000)
   })
-  expect(card()).toHaveTextContent('0/3')
+  expect(card()).toHaveTextContent('残り3/3')
   expect(loadDailyGoals()['2026-01-16']).toBeDefined()
 })
 

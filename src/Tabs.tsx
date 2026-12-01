@@ -22,6 +22,17 @@ export default function Tabs({ current, onSelect }: Props) {
           {tab.label}
         </button>
       ))}
+      {/* 画面を切り替えるタブではなく、入力を始めるボタン。見た目を変える */}
+      <button
+        type="button"
+        className="tab-add"
+        aria-label="あとから入力"
+        onClick={() => onSelect('add')}
+      >
+        あとから
+        <br />
+        入力
+      </button>
     </nav>
   )
 }
