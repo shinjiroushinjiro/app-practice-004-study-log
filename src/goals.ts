@@ -1,6 +1,6 @@
 // 目標の形と、目標についての決まりごと。画面や保存のことは書かない。
-import { SUBJECTS } from './records.ts'
-import type { SubjectId } from './records.ts'
+import { SUBJECTS, subjectOf, totalMinutes } from './records.ts'
+import type { StudyRecord, SubjectId } from './records.ts'
 
 export const MAX_GOAL_LENGTH = 50
 
@@ -26,3 +26,55 @@ export type Goal = {
 
 // 画面で入力するもの（startDate は保存するときに決まる）
 export type GoalInput = Omit<Goal, 'startDate'>
+
+// 一言メモのお題
+export const MEMO_TOPICS = {
+  review: '今日の復習を一言メモしよう',
+  preview: '明日の予習を一言メモしよう',
+} as const
+
+export type MemoTopic = keyof typeof MEMO_TOPICS
+
+// ある日の目標 3 つ分。一度決めたら、設定を変えても変わらない
+export type DailyGoal = {
+  totalMinutes: number // 1 番: 合計でこの分
+  subject: SubjectId // 2 番: この教科を
+  subjectMinutes: number // 2 番: この分
+  memoTopic: MemoTopic // 3 番: 一言メモのお題
+}
+
+// 日付（例: 2026-01-31）ごとの目標
+export type DailyGoals = Record<string, DailyGoal>
+
+// 並びから 1 つ選ぶ。random は 0 以上 1 未満の数を返す（テストでは決まった数にする）
+function pick<T>(list: readonly T[], random: () => number): T {
+  return list[Math.floor(random() * list.length)]
+}
+
+export function createDailyGoal(settings: GoalSettings, random = Math.random): DailyGoal {
+  return {
+    totalMinutes: pick(settings.minutes, random),
+    subject: pick(settings.subjects, random),
+    subjectMinutes: pick(settings.minutes, random),
+    memoTopic: pick(Object.keys(MEMO_TOPICS) as MemoTopic[], random),
+  }
+}
+
+// 目標の文と、達成したかを 3 つ分。records には、その日の記録だけを渡す
+export function judgeGoals(goal: DailyGoal, records: StudyRecord[]) {
+  const ofSubject = records.filter((r) => r.subject === goal.subject)
+  return [
+    {
+      text: `今日、合計で${goal.totalMinutes}分勉強する`,
+      done: totalMinutes(records) >= goal.totalMinutes,
+    },
+    {
+      text: `${subjectOf(goal.subject).label}を${goal.subjectMinutes}分勉強する`,
+      done: totalMinutes(ofSubject) >= goal.subjectMinutes,
+    },
+    {
+      text: MEMO_TOPICS[goal.memoTopic],
+      done: records.some((r) => r.memo !== undefined && r.memo !== ''),
+    },
+  ]
+}

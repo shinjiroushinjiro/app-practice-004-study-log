@@ -1,12 +1,13 @@
 // ブラウザの保存場所（localStorage）への読み書き。ここ以外では localStorage を触らない。
-import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES } from './goals.ts'
-import type { Goal, GoalInput, GoalSettings } from './goals.ts'
+import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES, MEMO_TOPICS } from './goals.ts'
+import type { DailyGoal, DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
 import { SUBJECTS, toDateString } from './records.ts'
 import type { StudyRecord } from './records.ts'
 
 export const STORAGE_KEY = 'study-log.records'
 export const GOAL_KEY = 'study-log.goal'
 export const SETTINGS_KEY = 'study-log.goal-settings'
+export const DAILY_KEY = 'study-log.daily-goals'
 
 function isRecord(value: unknown): value is StudyRecord {
   if (typeof value !== 'object' || value === null) return false
@@ -101,4 +102,43 @@ export function saveGoalSettings(settings: GoalSettings): GoalSettings {
   loadGoalSettings() // 壊れた中身を、上書きして消さない
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings))
   return settings
+}
+
+function isDailyGoal(value: unknown): value is DailyGoal {
+  if (typeof value !== 'object' || value === null) return false
+  const g = value as Partial<DailyGoal>
+  return (
+    GOAL_MINUTES.includes(g.totalMinutes as number) &&
+    SUBJECTS.some((s) => s.id === g.subject) &&
+    GOAL_MINUTES.includes(g.subjectMinutes as number) &&
+    typeof g.memoTopic === 'string' &&
+    Object.hasOwn(MEMO_TOPICS, g.memoTopic)
+  )
+}
+
+// 日ごとの目標を読む。まだ無ければ空。壊れていたらエラーにする。
+export function loadDailyGoals(): DailyGoals {
+  const text = localStorage.getItem(DAILY_KEY)
+  if (text === null) return {}
+  const data: unknown = JSON.parse(text)
+  if (
+    typeof data !== 'object' ||
+    data === null ||
+    Array.isArray(data) ||
+    !Object.values(data).every(isDailyGoal)
+  ) {
+    throw new Error('保存されている日ごとの目標の形がちがいます')
+  }
+  return data as DailyGoals
+}
+
+// 目標がまだ無い日の分だけ作って足す。保存してある日は、変えない。
+export function ensureDailyGoals(dates: string[], create: () => DailyGoal): DailyGoals {
+  const goals = loadDailyGoals() // 直前に読み直す（別のタブで作った分を残す）
+  const missing = [...new Set(dates)].filter((date) => goals[date] === undefined)
+  if (missing.length === 0) return goals
+  const next = { ...goals }
+  for (const date of missing) next[date] = create()
+  localStorage.setItem(DAILY_KEY, JSON.stringify(next))
+  return next
 }

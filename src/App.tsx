@@ -1,15 +1,20 @@
 // アプリの一番外側。どの画面を出すかと、記録の一覧を持つ。
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import AddRecord from './AddRecord.tsx'
 import GoalForm from './GoalForm.tsx'
 import GoalSettingsForm from './GoalSettingsForm.tsx'
 import RecordList from './RecordList.tsx'
+import TodayGoal from './TodayGoal.tsx'
 import WeekSummary from './WeekSummary.tsx'
-import type { Goal, GoalInput, GoalSettings } from './goals.ts'
+import { createDailyGoal } from './goals.ts'
+import type { DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
+import { recordsIn, toDateString } from './records.ts'
 import type { StudyRecord } from './records.ts'
 import {
   addRecord,
   deleteRecord,
+  ensureDailyGoals,
+  loadDailyGoals,
   loadGoal,
   loadGoalSettings,
   loadRecords,
@@ -22,6 +27,7 @@ const SAVE_ERROR = '保存できませんでした。画面を開き直して、
 const GOAL_LOAD_ERROR = '目標を読みこめませんでした。おうちの人か先生に知らせてね。'
 const SETTINGS_LOAD_ERROR =
   '今日の目標の設定を読みこめませんでした。おうちの人か先生に知らせてね。'
+const DAILY_LOAD_ERROR = '今日の目標を読みこめませんでした。おうちの人か先生に知らせてね。'
 
 type Data = { records: StudyRecord[]; broken: boolean; error: string }
 
@@ -55,6 +61,49 @@ function readSettings(): SettingsData {
   }
 }
 
+type DailyData = { goals: DailyGoals | null; error: string }
+
+// 今日と、記録がある日の目標を読む。まだ無い日の分は、ここで作って保存する
+// （保存した日は変えないので、何回呼んでも同じ結果になる）。
+// 大きい目標を決めた日より前は作らない。どれかが読めないときも作らない。
+function prepareDaily(
+  today: string,
+  data: Data,
+  goal: Goal | null,
+  settings: GoalSettings | null,
+): DailyData {
+  let goals: DailyGoals
+  try {
+    goals = loadDailyGoals()
+  } catch {
+    return { goals: null, error: DAILY_LOAD_ERROR }
+  }
+  if (!goal || !settings || data.broken) return { goals, error: '' }
+  const dates = [today, ...data.records.map((r) => r.date)].filter((d) => d >= goal.startDate)
+  try {
+    return { goals: ensureDailyGoals(dates, () => createDailyGoal(settings)), error: '' }
+  } catch {
+    return { goals, error: SAVE_ERROR }
+  }
+}
+
+// 画面を開いたまま日が変わっても、今日の日付になるようにする
+function useToday(): string {
+  const [today, setToday] = useState(() => toDateString(new Date()))
+  useEffect(() => {
+    const refresh = () => setToday(toDateString(new Date()))
+    const timer = setInterval(refresh, 60_000)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+  return today
+}
+
 type Screen = 'today' | 'add' | 'week' | 'goal' | 'goal-settings'
 
 export default function App() {
@@ -64,6 +113,13 @@ export default function App() {
   const [settingsData, setSettingsData] = useState(readSettings)
   // 「目標を決める」画面に出す、設定を保存した後の知らせ
   const [notice, setNotice] = useState('')
+  const today = useToday()
+  const dailyData = useMemo(
+    () => prepareDaily(today, data, goalData.goal, settingsData.settings),
+    [today, data, goalData, settingsData],
+  )
+
+  const todayGoal = dailyData.goals?.[today]
 
   // 別のタブで記録や目標が変わったら、読み直す
   useEffect(() => {
@@ -133,6 +189,12 @@ export default function App() {
         </p>
       )}
 
+      {dailyData.error && (
+        <p role="alert" className="error">
+          {dailyData.error}
+        </p>
+      )}
+
       {screen === 'today' && (
         <>
           {!goalData.broken && (
@@ -147,6 +209,10 @@ export default function App() {
               <span>{goalData.goal?.title ?? '目標を決める。ここを押してね！'}</span>
               <span aria-hidden="true">&gt;</span>
             </button>
+          )}
+          {/* 記録が読めないときは、「0/3」のように見せない */}
+          {todayGoal && !data.broken && !goalData.broken && (
+            <TodayGoal goal={todayGoal} records={recordsIn(data.records, [today])} />
           )}
           <button type="button" onClick={() => setScreen('add')}>
             あとから入力
