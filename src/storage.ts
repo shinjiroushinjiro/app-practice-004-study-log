@@ -256,3 +256,32 @@ export function saveDisplay(display: DisplaySettings): DisplaySettings {
   localStorage.setItem(DISPLAY_KEY, JSON.stringify(display))
   return display
 }
+
+// ここから下は、開発中のテスト用の記録（demo.ts）だけが使う。
+export const DEMO_BACKUP_KEY = 'study-log.demo-backup'
+const DATA_KEYS = [STORAGE_KEY, GOAL_KEY, SETTINGS_KEY, DAILY_KEY, TIMER_KEY, DISPLAY_KEY]
+
+// 今の中身を文字のまま控えてから、テスト用の内容にする
+export function replaceWithDemo(records: StudyRecord[], goal: Goal, goals: DailyGoals) {
+  // 2 回入れても、控えは最初の（本来の）内容のままにする
+  if (localStorage.getItem(DEMO_BACKUP_KEY) === null) {
+    const backup = DATA_KEYS.map((key) => [key, localStorage.getItem(key)])
+    localStorage.setItem(DEMO_BACKUP_KEY, JSON.stringify(backup))
+  }
+  for (const key of DATA_KEYS) localStorage.removeItem(key)
+  saveRecords(records)
+  localStorage.setItem(GOAL_KEY, JSON.stringify(goal))
+  localStorage.setItem(DAILY_KEY, JSON.stringify(goals))
+}
+
+// 控えた内容に戻す。控えが無ければ、何もせず false
+export function restoreFromDemo(): boolean {
+  const text = localStorage.getItem(DEMO_BACKUP_KEY)
+  if (text === null) return false
+  for (const [key, value] of JSON.parse(text) as [string, string | null][]) {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, value)
+  }
+  localStorage.removeItem(DEMO_BACKUP_KEY)
+  return true
+}

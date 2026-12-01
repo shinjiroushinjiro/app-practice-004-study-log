@@ -18,6 +18,7 @@
 |---|---|
 | 今日 | `TodayScreen.tsx`（中の部品: `TodayGoal.tsx`、`Timer.tsx`） |
 | あとから入力 | `AddRecord.tsx`、`RecordList.tsx` |
+| 入力欄（あとから入力と、はかった後で共通） | `RecordFields.tsx`（決まりは `recordInput.ts`） |
 | 1週間 | `WeekSummary.tsx`（部品: `SubjectBars.tsx`、`WeekFlowers.tsx`。まとめの紙と共用） |
 | まとめの紙 | `ReportSheet.tsx`（`SubjectBars.tsx` と `WeekFlowers.tsx` も使う） |
 | 花畑 | `Garden.tsx` |
@@ -41,7 +42,8 @@
 | `daily.ts` | 日ごとの目標を用意する |
 | `useToday.ts` | 今日の日付（日が変わったら更新する） |
 | `useSubjects.ts` | 教科の名前と表示を、どの画面からも使えるようにする |
-| `screens.ts` | 画面の名前とタブの一覧 |
+| `screens.ts` | 画面の名前、一番上の見出し、タブの一覧 |
+| `demo.ts` | 開発中だけのテスト用の記録（`?demo=on` で入れ、`?demo=off` で戻す） |
 
 ## 見た目
 `index.css` の 1 つにまとまっています。テストは、名前が `.test.` のファイルです。

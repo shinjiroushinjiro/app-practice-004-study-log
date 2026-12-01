@@ -6,8 +6,22 @@ import './index.css'
 const root = document.getElementById('root')
 if (!root) throw new Error('index.html に id="root" の要素がありません')
 
-createRoot(root).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+function render(element: HTMLElement) {
+  createRoot(element).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+}
+
+// 開発中だけ: ?demo=on / ?demo=off で、テスト用の記録を出し入れする
+const demo = import.meta.env.DEV ? new URLSearchParams(location.search).get('demo') : null
+if (import.meta.env.DEV && demo) {
+  void import('./demo.ts').then(({ runDemo }) => {
+    runDemo(demo)
+    history.replaceState(null, '', location.pathname) // 読み直しで、もう一度動かないようにする
+    render(root)
+  })
+} else {
+  render(root)
+}

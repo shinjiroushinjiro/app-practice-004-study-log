@@ -2,20 +2,17 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
-  MAX_MEMO_LENGTH,
-  MAX_MINUTES,
   dayBefore,
   formatDate,
   oldestDate,
   parseDate,
-  parseDuration,
   toDateString,
 } from './records.ts'
 import type { DailyGoals } from './goals.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
-
-const MINUTE_CHOICES = [5, 10, 15, 30]
+import { MemoField, NumberField, SubjectPicker, TimePicker } from './RecordFields.tsx'
+import { EMPTY_TIME, minutesOf } from './recordInput.ts'
 
 type DateMode = 'today' | 'yesterday' | 'other'
 const DATE_CHOICES: { mode: DateMode; label: string }[] = [
@@ -24,29 +21,6 @@ const DATE_CHOICES: { mode: DateMode; label: string }[] = [
   { mode: 'other', label: 'ほかの日' },
 ]
 
-type NumberFieldProps = {
-  label: string
-  value: string
-  onChange: (text: string) => void
-  onFocus?: () => void
-}
-
-// 数字を打つ欄
-function NumberField({ label, value, onChange, onFocus }: NumberFieldProps) {
-  return (
-    <label>
-      {label}
-      <input
-        type="text"
-        inputMode="numeric"
-        value={value}
-        onFocus={onFocus}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </label>
-  )
-}
-
 type Props = {
   // 保存できたら true を返す
   onAdd: (record: StudyRecord) => boolean
@@ -54,12 +28,9 @@ type Props = {
 }
 
 export default function AddRecord({ onAdd, goals }: Props) {
-  const { nameOf, shown } = useSubjects()
+  const { nameOf } = useSubjects()
   const [subject, setSubject] = useState<SubjectId | null>(null)
-  const [choice, setChoice] = useState<number | 'other' | null>(null)
-  // 「他」の入力欄
-  const [hourText, setHourText] = useState('')
-  const [minuteText, setMinuteText] = useState('')
+  const [time, setTime] = useState(EMPTY_TIME)
   const [today, setToday] = useState(() => toDateString(new Date()))
   const [dateMode, setDateMode] = useState<DateMode>('today')
   // 「ほかの日」の入力欄
@@ -69,14 +40,14 @@ export default function AddRecord({ onAdd, goals }: Props) {
   const [memoText, setMemoText] = useState('')
   const [message, setMessage] = useState('')
 
-  const minutes = choice === 'other' ? parseDuration(hourText, minuteText) : choice
+  const minutes = minutesOf(time)
   const typedDate = parseDate(yearText, monthText, dayText)
   const date = dateMode === 'today' ? today : dateMode === 'yesterday' ? dayBefore(today) : typedDate
   const dateIsValid = date !== null && date >= oldestDate(today) && date <= today
   const ready = subject !== null && minutes !== null && dateIsValid
   // 非表示でも、選んでいる教科と、その日の目標の教科は選べるようにする
   const goalSubject = date === null ? undefined : goals?.[date]?.subject
-  const keep = [subject, goalSubject].filter((id): id is SubjectId => !!id)
+  const keep = goalSubject ? [goalSubject] : []
 
   // 「ほかの日」で、月と日を入れたのに使えないときの知らせ
   let dateError = ''
@@ -97,8 +68,6 @@ export default function AddRecord({ onAdd, goals }: Props) {
       dateError = '1 年より前の日は、記録できません。'
     }
   }
-  const timeError = choice === 'other' && hourText + minuteText !== '' && minutes === null
-
   // 画面を開いたまま日が変わっていたら「今日」を取り直す。変わっていたら true。
   function refreshToday(): boolean {
     const realToday = toDateString(new Date())
@@ -145,9 +114,7 @@ export default function AddRecord({ onAdd, goals }: Props) {
     setMessage(`記録しました（${formatDate(date)} ${nameOf(subject)} ${minutes}分）`)
     // 続けて 2 回押して同じ記録が入らないように、教科と分は選び直し
     setSubject(null)
-    setChoice(null)
-    setHourText('')
-    setMinuteText('')
+    setTime(EMPTY_TIME)
     setMemoText('')
     // 次の記録が、気づかないうちに前の日にならないように、今日に戻す
     setDateMode('today')
@@ -166,57 +133,8 @@ export default function AddRecord({ onAdd, goals }: Props) {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <fieldset>
-        <legend>教科</legend>
-        <div className="choices">
-          {shown(keep).map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className="choice subject"
-              style={{ borderBottomColor: s.color }}
-              aria-pressed={subject === s.id}
-              onClick={() => setSubject(s.id)}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend>勉強した時間</legend>
-        <div className="choices">
-          {MINUTE_CHOICES.map((m) => (
-            <button
-              key={m}
-              type="button"
-              className="choice"
-              aria-pressed={choice === m}
-              onClick={() => setChoice(m)}
-            >
-              {m}分
-            </button>
-          ))}
-          <button
-            type="button"
-            className="choice"
-            aria-pressed={choice === 'other'}
-            onClick={() => setChoice('other')}
-          >
-            他
-          </button>
-        </div>
-        {choice === 'other' && (
-          <div className="fields">
-            <NumberField label="時間" value={hourText} onChange={setHourText} />
-            <NumberField label="分" value={minuteText} onChange={setMinuteText} />
-          </div>
-        )}
-        {timeError && (
-          <p className="error">合わせて 1〜{MAX_MINUTES} 分にしてね（分の欄は 0〜59）。</p>
-        )}
-      </fieldset>
+      <SubjectPicker value={subject} keep={keep} onChange={setSubject} />
+      <TimePicker value={time} onChange={setTime} />
 
       <fieldset>
         <legend>日付</legend>
@@ -244,19 +162,7 @@ export default function AddRecord({ onAdd, goals }: Props) {
         {dateError && <p className="error">{dateError}</p>}
       </fieldset>
 
-      <label>
-        一言メモ（まとめの紙にのります。{MAX_MEMO_LENGTH}文字まで）
-        <input
-          type="text"
-          maxLength={MAX_MEMO_LENGTH}
-          value={memoText}
-          onChange={(e) => setMemoText(e.target.value)}
-          // 書いている途中で Enter を押しても、記録されないようにする
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') e.preventDefault()
-          }}
-        />
-      </label>
+      <MemoField value={memoText} onChange={setMemoText} />
 
       <p className="summary">
         {ready

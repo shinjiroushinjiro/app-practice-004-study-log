@@ -44,7 +44,6 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
 
   return (
     <section className="report">
-      <h2 className="screen-title">まとめの紙</h2>
       <div className="choices two no-print">
         {[false, true].map((last) => (
           <button
