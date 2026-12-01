@@ -201,7 +201,7 @@ h3 {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  height: 76px; /* 一番長い棒（56px）と、上の数字が入る高さ */
+  height: 140px; /* 一番長い棒（120px）と、上の数字が入る高さ */
   border-bottom: 1px solid #999;
   font-size: 0.8em;
 }
