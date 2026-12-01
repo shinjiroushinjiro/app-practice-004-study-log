@@ -36,11 +36,14 @@ export default function App() {
   const [screen, setScreen] = useState<Screen>('today')
   // 「目標を決める」と「今日」に出す知らせ。画面を移ると消す
   const [notice, setNotice] = useState('')
+  // 「あとから入力」の「もどる」で戻る画面
+  const [addFrom, setAddFrom] = useState<Screen>('today')
 
   // 画面を移る。前の画面の知らせと「保存できませんでした」は消す
   function go(next: Screen) {
     study.clearSaveErrors()
     setNotice('')
+    if (next === 'add') setAddFrom(screen)
     setScreen(next)
   }
 
@@ -65,7 +68,7 @@ export default function App() {
 
         {screen === 'add' && (
           <>
-            <BackHeader onBack={() => go('today')} />
+            <BackHeader onBack={() => go(addFrom)} />
             {/* 読めないときは、「記録が無い」ように見せず、入力も出さない */}
             {!data.broken && (
               <>

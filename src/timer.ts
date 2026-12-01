@@ -1,17 +1,19 @@
 // その場の計測の形と決まり。画面や保存のことは書かない。
 // 秒を数え続けるのではなく、始めた時刻を覚える（画面を閉じても分かるように）。
-import type { SubjectId } from './records.ts'
 
 export type TimerState = {
-  subject: SubjectId
   startedAt: string // 始めた日時
-  stoppedAt?: string // 止めた日時。はかっている間は無い
+  pausedAt?: string // 一時停止した日時。一時停止中だけある
+  pausedMs?: number // これまでの一時停止の合計（ミリ秒）
+  stoppedAt?: string // 終えた日時。はかっている間は無い
 }
 
-// はかった秒数。端末の時計が戻されても、0 より小さくしない
+// はかった秒数（一時停止していた時間は入れない）。端末の時計が戻されても、0 より小さくしない
 export function elapsedSeconds(timer: TimerState, now: number): number {
-  const end = timer.stoppedAt ? Date.parse(timer.stoppedAt) : now
-  return Math.max(0, Math.floor((end - Date.parse(timer.startedAt)) / 1000))
+  const until = timer.stoppedAt ?? timer.pausedAt
+  const end = until ? Date.parse(until) : now
+  const measured = end - Date.parse(timer.startedAt) - (timer.pausedMs ?? 0)
+  return Math.max(0, Math.floor(measured / 1000))
 }
 
 // 画面に出す形（例: 05:09、1:02:03）

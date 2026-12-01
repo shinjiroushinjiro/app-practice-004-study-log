@@ -4,7 +4,7 @@ import type { DisplaySettings } from './display.ts'
 import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES, MAX_SKIPS, MEMO_TOPICS } from './goals.ts'
 import type { DailyGoal, DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
 import { SUBJECTS, toDateString } from './records.ts'
-import type { StudyRecord, SubjectId } from './records.ts'
+import type { StudyRecord } from './records.ts'
 import type { TimerState } from './timer.ts'
 
 export const STORAGE_KEY = 'study-log.records'
@@ -173,9 +173,10 @@ function isTimer(value: unknown): value is TimerState {
   const t = value as Partial<TimerState>
   const isTime = (v: unknown) => typeof v === 'string' && !Number.isNaN(Date.parse(v))
   return (
-    SUBJECTS.some((s) => s.id === t.subject) &&
     isTime(t.startedAt) &&
-    (t.stoppedAt === undefined || isTime(t.stoppedAt))
+    (t.stoppedAt === undefined || isTime(t.stoppedAt)) &&
+    (t.pausedAt === undefined || isTime(t.pausedAt)) &&
+    (t.pausedMs === undefined || (typeof t.pausedMs === 'number' && t.pausedMs >= 0))
   )
 }
 
@@ -194,15 +195,32 @@ function saveTimer(timer: TimerState): TimerState {
 }
 
 // 別のタブではかり始めていたら、そちらを残す
-export function startTimer(subject: SubjectId): TimerState {
-  return loadTimer() ?? saveTimer({ subject, startedAt: new Date().toISOString() })
+export function startTimer(): TimerState {
+  return loadTimer() ?? saveTimer({ startedAt: new Date().toISOString() })
 }
 
-// 画面に出ていた計測（startedAt）だけを止める。止めた時刻は、最初に止めたときのまま
+// ここから下は、画面に出ていた計測（startedAt）だけを変える。
+
+export function pauseTimer(startedAt: string): TimerState | null {
+  const timer = loadTimer()
+  if (!timer || timer.startedAt !== startedAt || timer.stoppedAt || timer.pausedAt) return timer
+  return saveTimer({ ...timer, pausedAt: new Date().toISOString() })
+}
+
+export function resumeTimer(startedAt: string): TimerState | null {
+  const timer = loadTimer()
+  if (!timer || timer.startedAt !== startedAt || !timer.pausedAt) return timer
+  const { pausedAt, ...rest } = timer
+  const paused = Math.max(0, Date.now() - Date.parse(pausedAt))
+  return saveTimer({ ...rest, pausedMs: (timer.pausedMs ?? 0) + paused })
+}
+
+// 終えた時刻は、最初に終えたときのまま。一時停止中なら、止めた時点で終わる
 export function stopTimer(startedAt: string): TimerState | null {
   const timer = loadTimer()
   if (!timer || timer.startedAt !== startedAt || timer.stoppedAt) return timer
-  return saveTimer({ ...timer, stoppedAt: new Date().toISOString() })
+  const { pausedAt, ...rest } = timer
+  return saveTimer({ ...rest, stoppedAt: pausedAt ?? new Date().toISOString() })
 }
 
 // 画面に出ていた計測だけを消す。別の計測に変わっていたら、残して返す

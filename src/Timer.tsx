@@ -1,6 +1,7 @@
-// 「今日」の画面の計測。はかる前 → はかっている → 直して記録する、の順に変わる。
-import { useEffect, useState } from 'react'
+// 「今日」の画面の計測。はかる前 → はかっている（一時停止もできる）→ 直して記録する。
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
+import type { DailyGoals } from './goals.ts'
 import {
   MAX_MEMO_LENGTH,
   MAX_MINUTES,
@@ -43,20 +44,21 @@ function SubjectButtons(props: {
 // 止めた後、記録する前に直す欄
 function Confirm({
   timer,
-  goalSubject,
+  goals,
   onSave,
   onDiscard,
 }: {
   timer: TimerState
-  goalSubject?: SubjectId
+  goals: DailyGoals | null
   onSave: (record: StudyRecord) => void
   onDiscard: () => void
 }) {
-  // 止めた後なので、今の時刻は使われない
   const { nameOf } = useSubjects()
+  // 止めた後なので、今の時刻は使われない
   const measured = Math.floor(elapsedSeconds(timer, 0) / 60)
   const tooLong = measured > MAX_MINUTES // 止め忘れかもしれない
-  const [subject, setSubject] = useState(timer.subject)
+  // 押しまちがいに気づけるように、教科は最初から選んでおかない
+  const [subject, setSubject] = useState<SubjectId | null>(null)
   // 使えない時間のときは、空にして入れ直してもらう
   const [minuteText, setMinuteText] = useState(measured >= 1 && !tooLong ? String(measured) : '')
   const [memoText, setMemoText] = useState('')
@@ -65,7 +67,7 @@ function Confirm({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (minutes === null) return
+    if (subject === null || minutes === null) return
     const memo = memoText.trim()
     onSave({
       // 始めた時刻を番号にして、同じ計測を 2 回記録しないようにする
@@ -87,7 +89,8 @@ function Confirm({
         </p>
       )}
       {measured < 1 && <p className="error">1分より短い時間でした。</p>}
-      <SubjectButtons value={subject} keep={[timer.subject, goalSubject]} onChange={setSubject} />
+      {/* はかり始めた日の目標の教科は、非表示でも選べる */}
+      <SubjectButtons value={subject} keep={[goals?.[date]?.subject]} onChange={setSubject} />
       <label>
         勉強した分（1〜{MAX_MINUTES}）
         <input
@@ -117,9 +120,11 @@ function Confirm({
       <p className="summary">
         {minutes === null
           ? `分を 1〜${MAX_MINUTES} で入れてね。`
-          : `${nameOf(subject)} ${minutes}分`}
+          : subject === null
+            ? '教科をえらんでね。'
+            : `${nameOf(subject)} ${minutes}分`}
       </p>
-      <button type="submit" className="primary" disabled={minutes === null}>
+      <button type="submit" className="primary" disabled={subject === null || minutes === null}>
         記録する
       </button>
       <button type="button" className="sub-screen" onClick={onDiscard}>
@@ -131,18 +136,30 @@ function Confirm({
 
 type Props = {
   timer: TimerState | null
-  goalSubject?: SubjectId // 今日の目標の教科。非表示でもはかれるようにする
-  onStart: (subject: SubjectId) => void
+  goals: DailyGoals | null // 日ごとの目標
+  onStart: () => void
+  onPause: (startedAt: string) => void
+  onResume: (startedAt: string) => void
   onStop: (startedAt: string) => void
   onSave: (record: StudyRecord) => void
   onDiscard: (startedAt: string) => void
 }
 
-export default function Timer({ timer, goalSubject, onStart, onStop, onSave, onDiscard }: Props) {
-  const { nameOf } = useSubjects()
-  const [subject, setSubject] = useState<SubjectId | null>(null)
+export default function Timer({
+  timer,
+  goals,
+  onStart,
+  onPause,
+  onResume,
+  onStop,
+  onSave,
+  onDiscard,
+}: Props) {
   const [now, setNow] = useState(() => Date.now())
-  const running = timer !== null && !timer.stoppedAt
+  // 最後に、はかる・一時停止・つづきを押した時刻。二度押しを見分けるのに使う
+  const pressedAt = useRef(0)
+  const paused = timer?.pausedAt !== undefined
+  const running = timer !== null && !timer.stoppedAt && !paused
 
   // はかっている間だけ、画面の数字を動かす
   useEffect(() => {
@@ -164,36 +181,50 @@ export default function Timer({ timer, goalSubject, onStart, onStop, onSave, onD
         <Confirm
           key={timer.startedAt}
           timer={timer}
-          goalSubject={goalSubject}
+          goals={goals}
           onSave={onSave}
           onDiscard={() => onDiscard(timer.startedAt)}
         />
       ) : timer ? (
         <>
-          <p className="summary">{nameOf(timer.subject)}をはかっています</p>
+          <p className="summary">{paused ? '一時停止中' : 'はかっています'}</p>
           <p className="timer-time" role="timer">
             {formatElapsed(seconds)}
           </p>
-          <button type="button" className="primary" onClick={() => onStop(timer.startedAt)}>
-            とめる
+          <button
+            type="button"
+            className="primary"
+            onClick={() => {
+              // 直前の操作から 0.5 秒以内は、二度押しとみなして何もしない
+              if (Date.now() - pressedAt.current < 500) return
+              pressedAt.current = Date.now()
+              if (paused) {
+                setNow(Date.now())
+                onResume(timer.startedAt)
+              } else {
+                onPause(timer.startedAt)
+              }
+            }}
+          >
+            {paused ? 'つづきをはかる' : '一時停止'}
+          </button>
+          <button type="button" className="primary timer-stop" onClick={() => onStop(timer.startedAt)}>
+            おわる
           </button>
         </>
       ) : (
         <>
-          <SubjectButtons value={subject} keep={[goalSubject]} onChange={setSubject} />
           <p className="timer-time">00:00</p>
           <button
             type="button"
             className="primary"
-            disabled={subject === null}
             onClick={() => {
-              if (subject === null) return
+              pressedAt.current = Date.now()
               setNow(Date.now())
-              onStart(subject)
-              setSubject(null)
+              onStart()
             }}
           >
-            {subject === null ? '教科をえらぶと、はかれるよ' : 'はかる'}
+            はかる
           </button>
         </>
       )}

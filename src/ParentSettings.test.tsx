@@ -145,6 +145,8 @@ test('今日の目標の教科は、非表示でも記録とはかるボタン�
   render(<App />).unmount() // 今日の目標が「社会」になる
   saveDisplay({ visible: ['kokugo'], mathName: '算数' })
   render(<App />)
+  press('はかる')
+  press('おわる')
   expect(screen.getByRole('button', { name: '社会' })).toBeInTheDocument()
   press('あとから入力')
   expect(screen.getByRole('button', { name: '社会' })).toBeInTheDocument()
@@ -207,8 +209,7 @@ test('非表示の目標の教科は、はかった後の確認欄でも選べ�
   render(<App />).unmount()
   saveDisplay({ visible: ['kokugo'], mathName: '算数' })
   render(<App />)
-  press('国語')
   press('はかる')
-  press('とめる')
+  press('おわる')
   expect(screen.getByRole('button', { name: '理科' })).toBeInTheDocument()
 })

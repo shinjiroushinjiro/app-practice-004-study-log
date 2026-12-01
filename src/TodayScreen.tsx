@@ -1,4 +1,4 @@
-// 「今日」の画面。上から、大きい目標、今日の目標、計測、あとから入力、今日咲いた花。
+// 「今日」の画面。上から、大きい目標、今日の目標、今日咲いた花、計測（主役）。
 import Flower from './Flower.tsx'
 import Timer from './Timer.tsx'
 import TodayGoal from './TodayGoal.tsx'
@@ -32,16 +32,28 @@ export default function TodayScreen({ study, notice, onNotice, go }: Props) {
           onSkip={study.skip}
         />
       )}
+      {todayFlowers.length > 0 && (
+        <section className="today-flowers" aria-label="今日咲いた花">
+          <h2>今日咲いた花</h2>
+          <p className="flowers">
+            {todayFlowers.map((kind, i) => (
+              <Flower key={i} kind={kind} size={32} />
+            ))}
+          </p>
+        </section>
+      )}
       <output>{notice}</output>
       {/* 記録か計測が読めないときは、はかれないようにする */}
       {!data.broken && !timerData.broken && (
         <Timer
           timer={timerData.timer}
-          goalSubject={todayGoal?.subject}
-          onStart={(subject) => {
+          goals={study.dailyData.goals}
+          onStart={() => {
             onNotice('')
-            study.start(subject)
+            study.start()
           }}
+          onPause={study.pause}
+          onResume={study.resume}
           onStop={study.stop}
           onSave={(record) => {
             const message = study.saveMeasured(record)
@@ -53,19 +65,6 @@ export default function TodayScreen({ study, notice, onNotice, go }: Props) {
             }
           }}
         />
-      )}
-      <button type="button" onClick={() => go('add')}>
-        あとから入力
-      </button>
-      {todayFlowers.length > 0 && (
-        <section className="today-flowers" aria-label="今日咲いた花">
-          <h2>今日咲いた花</h2>
-          <p className="flowers">
-            {todayFlowers.map((kind, i) => (
-              <Flower key={i} kind={kind} size={64} />
-            ))}
-          </p>
-        </section>
       )}
     </>
   )

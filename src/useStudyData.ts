@@ -16,12 +16,14 @@ import {
   readTimer,
 } from './loaders.ts'
 import { formatDate, recordsIn, subjectName } from './records.ts'
-import type { StudyRecord, SubjectId } from './records.ts'
+import type { StudyRecord } from './records.ts'
 import {
   addRecord,
   clearTimer,
   deleteRecord,
+  pauseTimer,
   replaceDailyGoal,
+  resumeTimer,
   saveDisplay,
   saveGoal,
   saveGoalSettings,
@@ -152,7 +154,9 @@ export function useStudyData() {
     }
   }
 
-  const start = (subject: SubjectId) => changeTimer(() => startTimer(subject))
+  const start = () => changeTimer(startTimer)
+  const pause = (startedAt: string) => changeTimer(() => pauseTimer(startedAt))
+  const resume = (startedAt: string) => changeTimer(() => resumeTimer(startedAt))
   const stop = (startedAt: string) => changeTimer(() => stopTimer(startedAt))
   const discard = (startedAt: string) => changeTimer(() => clearTimer(startedAt))
 
@@ -252,6 +256,8 @@ export function useStudyData() {
     add,
     remove,
     start,
+    pause,
+    resume,
     stop,
     discard,
     saveMeasured,
