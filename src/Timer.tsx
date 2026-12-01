@@ -15,11 +15,13 @@ function Confirm({
   timer,
   goals,
   onSave,
+  onContinue,
   onDiscard,
 }: {
   timer: TimerState
   goals: DailyGoals | null
   onSave: (record: StudyRecord) => void
+  onContinue: () => void
   onDiscard: () => void
 }) {
   const { nameOf } = useSubjects()
@@ -59,7 +61,6 @@ function Confirm({
           {MAX_MINUTES}分より長くなっています。止め忘れていたら、勉強した分を入れてね。
         </p>
       )}
-      {measured < 1 && <p className="error">1分より短い時間でした。</p>}
       {/* はかり始めた日の目標の教科は、非表示でも選べる */}
       <SubjectPicker value={subject} keep={goalSubject ? [goalSubject] : []} onChange={setSubject} />
       <TimePicker value={time} onChange={setTime} />
@@ -69,6 +70,8 @@ function Confirm({
       </fieldset>
       <MemoField value={memoText} onChange={setMemoText} />
       <p className="summary">
+        {/* 短すぎて時間が空のときは、理由と、することを並べて出す */}
+        {minutes === null && measured < 1 && <span className="error line">1分より短い時間でした。</span>}
         {minutes === null
           ? '時間を入れてね。'
           : subject === null
@@ -78,7 +81,11 @@ function Confirm({
       <button type="submit" className="primary" disabled={subject === null || minutes === null}>
         記録する
       </button>
-      <button type="button" className="sub-screen" onClick={onDiscard}>
+      {/* 「おわる」を押しまちがえたときに、時間を消さずに戻る */}
+      <button type="button" className="primary resume" onClick={onContinue}>
+        はかるのを続ける
+      </button>
+      <button type="button" className="sub-screen danger" onClick={onDiscard}>
         記録しないで消す
       </button>
     </form>
@@ -92,8 +99,9 @@ type Props = {
   onPause: (startedAt: string) => void
   onResume: (startedAt: string) => void
   onStop: (startedAt: string) => void
-  onSave: (record: StudyRecord) => void
-  onDiscard: (startedAt: string) => void
+  onContinue: (startedAt: string, stoppedAt: string) => void
+  onSave: (record: StudyRecord, stoppedAt: string) => void
+  onDiscard: (startedAt: string, stoppedAt: string) => void
 }
 
 export default function Timer({
@@ -103,6 +111,7 @@ export default function Timer({
   onPause,
   onResume,
   onStop,
+  onContinue,
   onSave,
   onDiscard,
 }: Props) {
@@ -131,11 +140,18 @@ export default function Timer({
     <section className={timer?.stoppedAt ? undefined : 'timer'} aria-label="時間をはかる">
       {timer?.stoppedAt ? (
         <Confirm
-          key={timer.startedAt}
+          // 別のタブで続けて止め直したら、欄を作り直す
+          key={`${timer.startedAt}-${timer.stoppedAt}`}
           timer={timer}
           goals={goals}
-          onSave={onSave}
-          onDiscard={() => onDiscard(timer.startedAt)}
+          onSave={(record) => onSave(record, timer.stoppedAt!)}
+          onContinue={() => {
+            // 二度押しの 2 回目が「一時停止」にならないようにする
+            pressedAt.current = Date.now()
+            setNow(Date.now())
+            onContinue(timer.startedAt, timer.stoppedAt!)
+          }}
+          onDiscard={() => onDiscard(timer.startedAt, timer.stoppedAt!)}
         />
       ) : timer ? (
         <>

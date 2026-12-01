@@ -27,7 +27,8 @@ export default function GoalForm({ goal, onSave, onOpenSettings }: Props) {
   return (
     <form onSubmit={handleSubmit} noValidate>
       <label>
-        大きい目標（{MAX_GOAL_LENGTH}文字まで）
+        大きい目標
+        <span className="hint">（{MAX_GOAL_LENGTH}文字まで）</span>
         <input
           type="text"
           maxLength={MAX_GOAL_LENGTH}

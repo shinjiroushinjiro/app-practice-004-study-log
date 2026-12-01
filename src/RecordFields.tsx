@@ -70,7 +70,7 @@ export function TimePicker({
   return (
     <fieldset>
       <legend>勉強した時間</legend>
-      <div className="choices">
+      <div className="choices three">
         {MINUTE_CHOICES.map((m) => (
           <button
             key={m}
@@ -79,7 +79,7 @@ export function TimePicker({
             aria-pressed={choice === m}
             onClick={() => onChange({ ...value, choice: m })}
           >
-            {m}分
+            {m === 60 ? '1時間' : `${m}分`}
           </button>
         ))}
         <button
@@ -113,7 +113,8 @@ export function TimePicker({
 export function MemoField({ value, onChange }: { value: string; onChange: (text: string) => void }) {
   return (
     <label>
-      一言メモ（まとめの紙にのります。{MAX_MEMO_LENGTH}文字まで）
+      一言メモ
+      <span className="hint">（まとめの紙にのります。{MAX_MEMO_LENGTH}文字まで）</span>
       <input
         type="text"
         maxLength={MAX_MEMO_LENGTH}
