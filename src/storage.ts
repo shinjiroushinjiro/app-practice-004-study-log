@@ -195,13 +195,17 @@ export function startTimer(subject: SubjectId): TimerState {
   return loadTimer() ?? saveTimer({ subject, startedAt: new Date().toISOString() })
 }
 
-// 止めた時刻は、最初に止めたときのまま
-export function stopTimer(): TimerState | null {
+// 画面に出ていた計測（startedAt）だけを止める。止めた時刻は、最初に止めたときのまま
+export function stopTimer(startedAt: string): TimerState | null {
   const timer = loadTimer()
-  if (!timer || timer.stoppedAt) return timer
+  if (!timer || timer.startedAt !== startedAt || timer.stoppedAt) return timer
   return saveTimer({ ...timer, stoppedAt: new Date().toISOString() })
 }
 
-export function clearTimer() {
+// 画面に出ていた計測だけを消す。別の計測に変わっていたら、残して返す
+export function clearTimer(startedAt: string): TimerState | null {
+  const timer = loadTimer()
+  if (timer && timer.startedAt !== startedAt) return timer
   localStorage.removeItem(TIMER_KEY)
+  return null
 }

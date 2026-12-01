@@ -70,6 +70,7 @@ test('はかって、止めて、直してから記録する', () => {
     { subject: 'kokugo', minutes: 10, date: '2026-01-15', memo: 'できた' },
   ])
   expect(loadTimer()).toBeNull()
+  expect(screen.getByRole('status')).toHaveTextContent('記録しました（1月15日 国語 10分）')
   expect(area().getByRole('button', { name: /はかれるよ/ })).toBeInTheDocument()
 })
 
@@ -129,6 +130,7 @@ test('別のタブで先に記録していたら、2 回は記録しない', () 
   localStorage.removeItem(TIMER_KEY) // 別のタブで片付けた（知らせは届いていない）
   press('記録する')
   expect(loadRecords()).toEqual([])
+  expect(screen.getByRole('status')).toHaveTextContent('別の画面で')
   expect(area().getByRole('button', { name: /はかれるよ/ })).toBeInTheDocument()
 })
 
@@ -152,4 +154,26 @@ test('計測の保存が壊れていたら、知らせて上書きしない', ()
   expect(screen.getByRole('alert')).toHaveTextContent('はかっている時間を読みこめませんでした')
   expect(screen.queryByRole('region', { name: '時間をはかる' })).not.toBeInTheDocument()
   expect(localStorage.getItem(TIMER_KEY)).toBe('こわれた中身')
+})
+
+test('分の欄で Enter を押しても、記録しない', () => {
+  render(<App />)
+  start()
+  pass(5)
+  press('とめる')
+  // preventDefault されると、fireEvent は false を返す
+  expect(fireEvent.keyDown(minuteInput(), { key: 'Enter' })).toBe(false)
+})
+
+test('古い画面の「とめる」と「消す」は、別の計測に触れない', () => {
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  render(<App />)
+  start()
+  press('とめる')
+  // 別のタブで、次の計測が始まった（知らせは届いていない）
+  const other = '{"subject":"rika","startedAt":"2026-01-15T09:30:00.000Z"}'
+  localStorage.setItem(TIMER_KEY, other)
+  press('記録しないで消す')
+  expect(localStorage.getItem(TIMER_KEY)).toBe(other)
+  expect(screen.getByText('理科をはかっています')).toBeInTheDocument()
 })

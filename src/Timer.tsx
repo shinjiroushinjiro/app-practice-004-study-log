@@ -88,6 +88,10 @@ function Confirm({
           inputMode="numeric"
           value={minuteText}
           onChange={(e) => setMinuteText(e.target.value)}
+          // 確定のつもりの Enter で、記録されないようにする
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.preventDefault()
+          }}
         />
       </label>
       <label>
@@ -121,9 +125,9 @@ function Confirm({
 type Props = {
   timer: TimerState | null
   onStart: (subject: SubjectId) => void
-  onStop: () => void
+  onStop: (startedAt: string) => void
   onSave: (record: StudyRecord) => void
-  onDiscard: () => void
+  onDiscard: (startedAt: string) => void
 }
 
 export default function Timer({ timer, onStart, onStop, onSave, onDiscard }: Props) {
@@ -135,8 +139,12 @@ export default function Timer({ timer, onStart, onStop, onSave, onDiscard }: Pro
   useEffect(() => {
     if (!running) return
     const tick = () => setNow(Date.now())
+    const first = setTimeout(tick, 0) // 別のタブで始まった場合も、すぐ正しい時間を出す
     const id = setInterval(tick, 500)
-    return () => clearInterval(id)
+    return () => {
+      clearTimeout(first)
+      clearInterval(id)
+    }
   }, [running])
 
   const seconds = timer ? elapsedSeconds(timer, now) : 0
@@ -144,14 +152,19 @@ export default function Timer({ timer, onStart, onStop, onSave, onDiscard }: Pro
   return (
     <section className="timer" aria-label="時間をはかる">
       {timer?.stoppedAt ? (
-        <Confirm key={timer.startedAt} timer={timer} onSave={onSave} onDiscard={onDiscard} />
+        <Confirm
+          key={timer.startedAt}
+          timer={timer}
+          onSave={onSave}
+          onDiscard={() => onDiscard(timer.startedAt)}
+        />
       ) : timer ? (
         <>
           <p className="summary">{subjectOf(timer.subject).label}をはかっています</p>
           <p className="timer-time" role="timer">
             {formatElapsed(seconds)}
           </p>
-          <button type="button" className="primary" onClick={onStop}>
+          <button type="button" className="primary" onClick={() => onStop(timer.startedAt)}>
             とめる
           </button>
         </>

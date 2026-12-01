@@ -15,7 +15,7 @@ import WeekSummary from './WeekSummary.tsx'
 import { flowersOf } from './flowers.ts'
 import { createDailyGoal, judgeGoals, newlyDone } from './goals.ts'
 import type { DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
-import { recordsIn, toDateString } from './records.ts'
+import { formatDate, recordsIn, subjectOf, toDateString } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
 import type { TimerState } from './timer.ts'
 import {
@@ -43,6 +43,7 @@ const SETTINGS_LOAD_ERROR =
   '今日の目標の設定を読みこめませんでした。おうちの人か先生に知らせてね。'
 const DAILY_LOAD_ERROR = '今日の目標を読みこめませんでした。おうちの人か先生に知らせてね。'
 
+const TIMER_DONE_ELSEWHERE = 'この計測は、別の画面で記録か取り消しが済んでいます。'
 const TIMER_LOAD_ERROR = 'はかっている時間を読みこめませんでした。おうちの人か先生に知らせてね。'
 
 type Data = { records: StudyRecord[]; broken: boolean; error: string }
@@ -146,7 +147,7 @@ export default function App() {
   const [goalData, setGoalData] = useState(readGoal)
   const [settingsData, setSettingsData] = useState(readSettings)
   const [timerData, setTimerData] = useState(readTimer)
-  // 「目標を決める」画面に出す、設定を保存した後の知らせ
+  // 「目標を決める」と「今日」に出す知らせ。画面を移ると消す
   const [notice, setNotice] = useState('')
   const today = useToday()
   const dailyData = useMemo(
@@ -231,28 +232,29 @@ export default function App() {
 
   // はかった時間を記録して、計測を終わる
   function saveMeasured(record: StudyRecord) {
+    const startedAt = record.id.slice('timer-'.length)
     const now = readTimer()
-    // 別のタブで記録か取り消しが済んでいたら、画面を合わせるだけ
-    if (now.broken || `timer-${now.timer?.startedAt}` !== record.id) {
+    // 別のタブで記録か取り消しが済んでいたら、画面を合わせて知らせる
+    if (now.broken || now.timer?.startedAt !== startedAt) {
       setTimerData(now)
       setData(readAll())
+      setNotice(TIMER_DONE_ELSEWHERE)
       return
     }
     // 前に記録できて計測が残っていた場合は、足さずに片付ける
-    const current = readAll()
-    if (!current.records.some((r) => r.id === record.id) && !add(record)) return
-    changeTimer(() => {
-      clearTimer()
-      return null
-    })
+    const saved = readAll().records.some((r) => r.id === record.id)
+    if (!saved && !add(record)) return
+    changeTimer(() => clearTimer(startedAt))
+    setNotice(
+      saved
+        ? TIMER_DONE_ELSEWHERE
+        : `記録しました（${formatDate(record.date)} ${subjectOf(record.subject).label} ${record.minutes}分）`,
+    )
   }
 
-  function discardMeasured() {
+  function discardMeasured(startedAt: string) {
     if (!window.confirm('はかった時間を、記録しないで消しますか？')) return
-    changeTimer(() => {
-      clearTimer()
-      return null
-    })
+    changeTimer(() => clearTimer(startedAt))
   }
 
   function skip(index: number) {
@@ -347,12 +349,16 @@ export default function App() {
               onSkip={skip}
             />
           )}
+          <output>{notice}</output>
           {/* 記録か計測が読めないときは、はかれないようにする */}
           {!data.broken && !timerData.broken && (
             <Timer
               timer={timerData.timer}
-              onStart={(subject: SubjectId) => changeTimer(() => startTimer(subject))}
-              onStop={() => changeTimer(stopTimer)}
+              onStart={(subject: SubjectId) => {
+                setNotice('')
+                changeTimer(() => startTimer(subject))
+              }}
+              onStop={(startedAt) => changeTimer(() => stopTimer(startedAt))}
               onSave={saveMeasured}
               onDiscard={discardMeasured}
             />
