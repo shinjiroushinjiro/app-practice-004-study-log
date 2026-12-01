@@ -16,8 +16,8 @@ import { EMPTY_TIME, minutesOf } from './recordInput.ts'
 
 type DateMode = 'today' | 'yesterday' | 'other'
 const DATE_CHOICES: { mode: DateMode; label: string }[] = [
-  { mode: 'today', label: '今日' },
   { mode: 'yesterday', label: 'きのう' },
+  { mode: 'today', label: '今日' },
   { mode: 'other', label: 'ほかの日' },
 ]
 

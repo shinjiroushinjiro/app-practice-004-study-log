@@ -20,6 +20,7 @@ import type { StudyRecord } from './records.ts'
 import {
   addRecord,
   clearTimer,
+  continueTimer,
   deleteRecord,
   pauseTimer,
   replaceDailyGoal,
@@ -160,6 +161,13 @@ export function useStudyData() {
   const stop = (startedAt: string) => changeTimer(() => stopTimer(startedAt))
   const discard = (startedAt: string) => changeTimer(() => clearTimer(startedAt))
 
+  // 「おわる」の後で、続きからはかる
+  function keepMeasuring(startedAt: string) {
+    // 記録できて計測だけ残っていた場合は、続けずに片付ける（続きが記録されないため）
+    if (readRecords().records.some((r) => r.id === `timer-${startedAt}`)) discard(startedAt)
+    else changeTimer(() => continueTimer(startedAt))
+  }
+
   // はかった時間を記録して、計測を終わる。画面に出す知らせを返す（無ければ null）
   function saveMeasured(record: StudyRecord): string | null {
     const startedAt = record.id.slice('timer-'.length)
@@ -260,6 +268,7 @@ export function useStudyData() {
     resume,
     stop,
     discard,
+    keepMeasuring,
     saveMeasured,
     skip,
     decideGoal,

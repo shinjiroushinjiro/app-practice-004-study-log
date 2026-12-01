@@ -59,6 +59,7 @@ export default function TodayScreen({ study, notice, onNotice, go }: Props) {
           onPause={study.pause}
           onResume={study.resume}
           onStop={study.stop}
+          onContinue={study.keepMeasuring}
           onSave={(record) => {
             const message = study.saveMeasured(record)
             if (message !== null) onNotice(message)

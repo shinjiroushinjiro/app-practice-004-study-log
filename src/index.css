@@ -6,7 +6,7 @@ body {
 main {
   max-width: 420px;
   margin: 0 auto;
-  padding: 8px 16px;
+  padding: 20px 16px;
 }
 
 /* 画面の一番上の見出し。上下の余白を詰める */
@@ -35,6 +35,26 @@ button:disabled {
   color: #888;
 }
 
+/* 項目の名前（教科、勉強した時間、グラフの見出しなど）は、どの画面も同じ大きさの太字 */
+legend,
+label,
+h2,
+h3 {
+  font-size: 1em;
+  font-weight: bold;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+/* かっこの中の説明は、控えめに */
+.hint {
+  font-size: 0.85em;
+  font-weight: normal;
+}
+
 fieldset {
   margin: 12px 0;
   padding: 0;
@@ -47,6 +67,7 @@ label {
 }
 
 label input {
+  font-weight: normal;
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -155,7 +176,6 @@ output {
 
 h3 {
   margin: 16px 0 4px; /* 上は空けて、下のグラフには近づける */
-  font-size: 1.05em;
 }
 
 .week-total strong {
@@ -234,12 +254,12 @@ h3 {
 
 /* キーボードで移動したとき、選んでいるボタンがタブの裏に入らないようにする */
 html {
-  scroll-padding-bottom: 76px;
+  scroll-padding-bottom: 88px;
 }
 
 /* タブがある画面は、一番下の中身がタブに隠れないように、下を空ける */
 main:has(.tabs) {
-  padding-bottom: 76px;
+  padding-bottom: 88px;
 }
 
 .tabs button {
@@ -297,6 +317,7 @@ main:has(.tabs) {
   gap: 6px;
   min-height: 44px;
   margin: 0;
+  font-weight: normal; /* チェック欄の中身は、項目の名前ではない */
 }
 
 .checks input {
@@ -325,7 +346,6 @@ main:has(.tabs) {
 
 .today-goal h2 {
   margin: 0;
-  font-size: 0.9em;
 }
 
 /* スキップは赤い丸。中の数字は「残り/全部」の回数 */
@@ -368,6 +388,11 @@ main:has(.tabs) {
   text-align: center;
 }
 
+/* ポップアップの題は、大きいまま */
+.popup h2 {
+  font-size: 1.5em;
+}
+
 .popup::backdrop {
   background: rgb(0 0 0 / 40%);
 }
@@ -395,7 +420,6 @@ main:has(.tabs) {
 
 .today-flowers h2 {
   margin: 0;
-  font-size: 0.85em;
 }
 
 .today-flowers .flowers {
@@ -441,7 +465,7 @@ main:has(.tabs) {
 /* タブが 4 つになるので、文字が折り返さないようにする */
 .tabs {
   gap: 6px;
-  padding: 8px;
+  padding: 8px 8px 20px;
 }
 
 .tabs button {
@@ -636,4 +660,31 @@ main:has(.timer) {
 
 .timer {
   margin-block: auto;
+}
+
+/* 消すボタン。「おわる」と同じ赤で、目立たせる */
+.danger {
+  border-color: #c62828;
+  background: #c62828;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* はかるのを続ける: 赤（消す）とはっきり違う青 */
+.resume {
+  margin-top: 24px;
+  border-color: #1565c0;
+  background: #1565c0;
+  color: #fff;
+  font-weight: bold;
+}
+
+/* 理由と、することを 2 行に分ける */
+.line {
+  display: block;
+}
+
+/* 「続ける」と「消す」は、記録しないときの選び方なので、近くに置く */
+.resume + .danger {
+  margin-top: 8px;
 }

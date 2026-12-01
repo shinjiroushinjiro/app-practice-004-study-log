@@ -26,7 +26,9 @@ export default function RecordList({ records, onDelete }: Props) {
 
   return (
     <section>
-      <h2>最近の記録（{RECENT_COUNT}件まで）</h2>
+      <h2>
+        最近の記録<span className="hint">（{RECENT_COUNT}件まで）</span>
+      </h2>
       {recent.length === 0 && <p>まだ記録はありません。</p>}
       <ul className="records">
         {recent.map((record) => {

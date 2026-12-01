@@ -223,6 +223,15 @@ export function stopTimer(startedAt: string): TimerState | null {
   return saveTimer({ ...rest, stoppedAt: pausedAt ?? new Date().toISOString() })
 }
 
+// 「おわる」を取り消して、続きからはかる。止めていた間は数えない
+export function continueTimer(startedAt: string): TimerState | null {
+  const timer = loadTimer()
+  if (!timer || timer.startedAt !== startedAt || !timer.stoppedAt) return timer
+  const { stoppedAt, ...rest } = timer
+  const stopped = Math.max(0, Date.now() - Date.parse(stoppedAt))
+  return saveTimer({ ...rest, pausedMs: (timer.pausedMs ?? 0) + stopped })
+}
+
 // 画面に出ていた計測だけを消す。別の計測に変わっていたら、残して返す
 export function clearTimer(startedAt: string): TimerState | null {
   const timer = loadTimer()

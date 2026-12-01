@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import App from './App.tsx'
 import { STORAGE_KEY, addRecord, loadRecords } from './storage.ts'
@@ -219,7 +219,9 @@ test('記録したあとは、日付が今日に戻る', () => {
   press('5分')
   press('きのう')
   press('記録する')
-  expect(screen.getByRole('button', { name: '今日' })).toHaveAttribute('aria-pressed', 'true')
+  // 下のタブにも「今日」があるので、日付の欄の中を見る
+  const dates = within(screen.getByRole('group', { name: '日付' }))
+  expect(dates.getByRole('button', { name: '今日' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('今年でない日付は年も出る', () => {

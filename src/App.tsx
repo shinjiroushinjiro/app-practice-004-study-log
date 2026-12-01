@@ -69,7 +69,6 @@ export default function App() {
 
         {screen === 'add' && (
           <>
-            <BackButton onBack={() => go(addFrom)} />
             {/* 読めないときは、「記録が無い」ように見せず、入力も出さない */}
             {!data.broken && (
               <>
@@ -159,7 +158,7 @@ export default function App() {
           <ClearedPopup cleared={study.cleared} today={today} onClose={study.closeCleared} />
         )}
 
-        <Tabs current={screen} onSelect={go} />
+        <Tabs current={screen} onSelect={go} onBack={() => go(addFrom)} />
       </main>
     </DisplayContext>
   )

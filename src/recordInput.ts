@@ -2,7 +2,7 @@
 import type { KeyboardEvent } from 'react'
 import { parseDuration } from './records.ts'
 
-export const MINUTE_CHOICES = [5, 10, 15, 30]
+export const MINUTE_CHOICES = [5, 10, 15, 30, 60]
 
 export type TimeValue = {
   choice: number | 'other' | null
