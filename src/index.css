@@ -813,7 +813,7 @@ input {
 .primary:disabled {
   background: #e4e9ec;
   box-shadow: none;
-  color: #6b7780;
+  color: #4a545c; /* 文字が読める濃さ（コントラスト 4.5:1 以上）にする */
 }
 
 .primary.resume {
@@ -1193,7 +1193,7 @@ main > .report + .primary {
 .today-goal .skip::after {
   content: '';
   position: absolute;
-  inset: -8px -4px;
+  inset: -6px 0; /* 上下だけ広げる。横は広げず、まわりの文字を押し間違えにくくする */
 }
 
 /* 「おわる」「消す」の赤は、少しだけ抑える（白い字が読める濃さは保つ） */
