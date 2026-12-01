@@ -160,3 +160,40 @@ test.each(['こわれた中身', '[]', '{"2026-01-15":{"totalMinutes":7}}'])(
     expect(localStorage.getItem(DAILY_KEY)).toBe(broken)
   },
 )
+
+function decideOnly(subject: string) {
+  fireEvent.click(screen.getByRole('button', { name: '大きい目標' }))
+  fireEvent.click(screen.getByRole('button', { name: /今日の目標の設定/ }))
+  for (const name of ['算数', subject]) {
+    fireEvent.click(screen.getByRole('checkbox', { name }))
+  }
+}
+
+test('初日で何も達成していなければ、設定の変更で今日の目標を作り直す', () => {
+  start()
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: /スキップ/ }))
+  decideOnly('英語')
+  expect(screen.getByText(/今日の目標から変わります/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '決める' }))
+  expect(loadDailyGoals()['2026-01-15']).toMatchObject({ subject: 'eigo', skipped: [0] })
+})
+
+test('1 つでも達成していたら、今日の目標は変えない', () => {
+  start()
+  addRecord(record('kokugo', 10, '2026-01-15'))
+  render(<App />)
+  decideOnly('英語')
+  expect(screen.getByText(/まだ目標が決まっていない日から/)).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: '決める' }))
+  expect(loadDailyGoals()['2026-01-15'].subject).toBe('sansu')
+})
+
+test('2 日目からは、今日の目標は変えない', () => {
+  start()
+  vi.setSystemTime(new Date(2026, 0, 16, 18, 0))
+  render(<App />)
+  decideOnly('英語')
+  fireEvent.click(screen.getByRole('button', { name: '決める' }))
+  expect(loadDailyGoals()['2026-01-16'].subject).toBe('sansu')
+})
