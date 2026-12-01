@@ -107,3 +107,19 @@ test('目標を決める前の日の記録では、知らせない', () => {
   press('記録する')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
+
+test('二度押ししても、スキップは 1 回分だけ使う', () => {
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'スキップ（残り2回）' }), { detail: 1 })
+  fireEvent.click(screen.getByRole('button', { name: 'スキップ（残り1回）' }), { detail: 2 })
+  expect(loadDailyGoals()['2026-01-15'].skipped).toEqual([0])
+})
+
+test('日ごとの目標が読めないときは、花が無いように見せない', () => {
+  localStorage.setItem('study-log.daily-goals', 'こわれた中身')
+  render(<App />)
+  press('1週間')
+  expect(screen.queryByText('この週に咲いた花')).not.toBeInTheDocument()
+  press('花畑')
+  expect(screen.getByText('今は花畑を出せません。')).toBeInTheDocument()
+})

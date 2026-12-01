@@ -19,10 +19,10 @@ const ALL_COLOR = '#555'
 
 type Props = {
   records: StudyRecord[]
-  goals?: DailyGoals // 日ごとの目標。花を出すのに使う
+  goals: DailyGoals | null // 日ごとの目標。花を出すのに使う。読めなければ null
 }
 
-export default function WeekSummary({ records, goals = {} }: Props) {
+export default function WeekSummary({ records, goals }: Props) {
   // 曜日ごとのグラフで見る教科
   const [selected, setSelected] = useState<SubjectId | 'all'>('all')
   const [today, setToday] = useState(() => toDateString(new Date()))
@@ -129,7 +129,10 @@ export default function WeekSummary({ records, goals = {} }: Props) {
         ))}
       </div>
 
-      <WeekFlowers dates={dates} weekdays={WEEKDAYS} records={records} goals={goals} />
+      {/* 読めないときは、花が咲いていないように見せない */}
+      {goals && (
+        <WeekFlowers dates={dates} weekdays={WEEKDAYS} records={records} goals={goals} />
+      )}
     </section>
   )
 }

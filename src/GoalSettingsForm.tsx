@@ -25,6 +25,12 @@ export default function GoalSettingsForm({ settings, onSave }: Props) {
     ...(minutes.length === 0 ? ['時間'] : []),
   ]
   const ready = missing.length === 0
+  // 決めずに「もどる」と消えるので、変えたら知らせる
+  const changed =
+    subjects.length !== settings.subjects.length ||
+    minutes.length !== settings.minutes.length ||
+    subjects.some((id) => !settings.subjects.includes(id)) ||
+    minutes.some((m) => !settings.minutes.includes(m))
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault() // ページの読み直しを止める
@@ -72,6 +78,7 @@ export default function GoalSettingsForm({ settings, onSave }: Props) {
 
       <p>変えた内容は、まだ目標が決まっていない日から使います。</p>
       {!ready && <p className="summary">{missing.join('と')}を 1 つ以上えらんでね。</p>}
+      {ready && changed && <p className="summary">「決める」を押すまで、変わりません。</p>}
       <button type="submit" className="primary" disabled={!ready}>
         決める
       </button>
