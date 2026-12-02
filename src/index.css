@@ -544,15 +544,11 @@ main:has(.tabs) {
   font-size: 0.85em;
 }
 
-/* 手書きのメモ欄。罫線は 24px ごと。メモが多い週は 2 行にする */
+/* 手書きのメモ欄。罫線は 24px ごと（画面では決まった高さ。紙では、下の @media print で残りの高さに合わせる） */
 .report-lines {
   height: 96px;
   border: 1px solid #222;
   background: repeating-linear-gradient(to bottom, transparent 0 23px, #999 23px 24px);
-}
-
-.report-lines.small {
-  height: 48px;
 }
 
 /* 印刷では、紙に要らないものを出さない */
@@ -598,13 +594,31 @@ main:has(.tabs) {
     height: 28px;
   }
 
-  .report-lines {
-    height: 80px; /* 紙では、罫線 4 行ぶんを詰める */
-    background: repeating-linear-gradient(to bottom, transparent 0 19px, #999 19px 20px);
+  /* 紙 1 枚の高さ（A4 の 297mm から、上下の余白 12mm ずつと、少しの余裕を引く）を決めて、
+     手書きのメモ欄が残りの高さを使う。ほかの内容が増えると、メモ欄が縮む（下限と上限つき） */
+  .report {
+    display: flex;
+    flex-direction: column;
+    height: 265mm;
   }
 
-  .report-lines.small {
-    height: 40px;
+  .report > * {
+    flex-shrink: 0;
+  }
+
+  .report > .report-note {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 16mm;
+    max-height: 60mm;
+  }
+
+  .report-lines {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    background: repeating-linear-gradient(to bottom, transparent 0 19px, #999 19px 20px);
   }
 
   .report-confirm,

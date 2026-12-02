@@ -74,19 +74,6 @@ test('確認欄の下に、手書きのメモ欄が出る（入力欄ではな�
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
 })
 
-test('一言メモが少ない週は手書き欄が大きく、多い週は小さくなる', () => {
-  add('sansu', 10, '2026-01-13', 'メモ0')
-  const { container, unmount } = render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'まとめの紙' }))
-  expect(container.querySelector('.report-lines')).not.toHaveClass('small')
-  unmount()
-
-  for (let i = 1; i < 6; i++) add('sansu', 5, '2026-01-12', `メモ${i}`)
-  const second = render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'まとめの紙' }))
-  expect(second.container.querySelector('.report-lines')).toHaveClass('small')
-})
-
 test('「印刷する」で印刷の画面を開く', () => {
   const print = vi.fn()
   vi.stubGlobal('print', print)
