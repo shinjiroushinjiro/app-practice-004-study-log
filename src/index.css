@@ -135,6 +135,18 @@ output {
   color: #b00020;
 }
 
+/* 入力欄の下の、残りの文字数。0 になったら赤くして、理由も文字で出す */
+.counter {
+  margin: 4px 0 0;
+  font-size: 0.85em;
+  text-align: right;
+}
+
+.counter.full {
+  color: #b00020;
+  font-weight: bold;
+}
+
 .records {
   padding: 0;
   list-style: none;

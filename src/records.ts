@@ -28,7 +28,7 @@ export type StudyRecord = {
 
 export const MAX_MINUTES = 180
 export const RECENT_COUNT = 10
-export const MAX_MEMO_LENGTH = 50
+export const MAX_MEMO_LENGTH = 60
 
 export function subjectOf(id: SubjectId) {
   return SUBJECTS.find((s) => s.id === id)!
