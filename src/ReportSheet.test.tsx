@@ -65,12 +65,12 @@ test('メモが多いときは、新しい 10 件と、残りの件数を出す'
   expect(screen.getByText('ほかに 4件あります。')).toBeInTheDocument()
 })
 
-test('確認欄の下に、手書きのメモ欄が出る（入力欄ではない）', () => {
+test('確認欄の下に、メモの一文を出す（入力欄ではない。画面での出し入れは CSS で行う）', () => {
   add('sansu', 10, '2026-01-13', '分数ができた')
   open()
 
-  expect(screen.getByRole('heading', { name: '先生・おうちの人のメモ（手書き）' })).toBeInTheDocument()
-  // 紙に書く欄なので、画面の入力欄は増えない
+  expect(screen.getByText('メモ: 何かありましたら、書いてください。')).toBeInTheDocument()
+  // 紙に書く一文なので、画面の入力欄は増えない
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
 })
 

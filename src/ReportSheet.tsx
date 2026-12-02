@@ -113,11 +113,8 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
           </div>
         </div>
 
-        {/* 紙に手で書き込む欄（入力欄ではない。何も保存しない）。印刷では、ほかの内容の残りの高さに合わせて縮む */}
-        <div className="report-note">
-          <h3>先生・おうちの人のメモ（手書き）</h3>
-          <div className="report-lines" aria-hidden="true" />
-        </div>
+        {/* おまけの一文。画面には出さず、印刷のときだけ出す（線や枠は付けない。何も保存しない） */}
+        <p className="report-note">メモ: 何かありましたら、書いてください。</p>
       </section>
 
       {/* 中身を読んで確かめてから押せるように、紙の下に置く */}
