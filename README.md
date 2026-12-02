@@ -35,7 +35,7 @@ npm run dev
 [どのファイルに何があるか](docs/code-map.md)
 
 ## 要件定義
-[要件定義（下書き）](docs/requirements.md)
+[要件定義（完成版）](docs/requirements.md)
 
 ## 進捗
 [進捗と再開メモ](docs/progress.md)
