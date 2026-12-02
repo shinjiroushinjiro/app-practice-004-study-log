@@ -135,8 +135,6 @@ export function useStudyData() {
     change(() => deleteRecord(id))
   }
 
-  // ---- 計測 ----
-
   // ---- 目標と設定 ----
 
   function skip(index: number) {

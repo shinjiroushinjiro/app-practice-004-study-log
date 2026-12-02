@@ -77,4 +77,5 @@
 - 2026-12-01: 画面を見ながら、端の隙間、「あとから入力」、項目の名前、はかった後の画面を直した（#100）。
 - 2026-12-02: 水彩の丘の見た目、絵本風の花、まとめの紙と1週間の並びにした（#102）。
 - 2026-12-02: preview で CSP を Report-Only で試し、違反が無いと確かめて、本物の CSP に切り替えた（#164）。公開（デプロイ）はしていない。
-- 2026-12-02: Chrome の Issues の「form field に id か name が無い」は、CSP と無関係。別の Issue で直す。学びはスキル `app-dev-knowledge` の security.md に追加。
+- 2026-12-02: Chrome の Issues の「form field に id か name が無い」は、CSP と無関係。実害が小さいので、見送りと決めた。学びはスキル `app-dev-knowledge` の security.md に追加。
+- 2026-12-02: 完成後の品質チェックとセキュリティレビューをやり直した（#166、[第 4 回](quality-review/04-recheck.md)）。各機能の記録は `quality-review/00-per-feature-logs.md` に移した。
