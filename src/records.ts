@@ -40,6 +40,16 @@ export function subjectName(id: SubjectId, mathName: MathName = '算数'): strin
   return id === 'sansu' ? mathName : subjectOf(id).label
 }
 
+// 記録の ID。crypto.randomUUID は https か localhost でしか使えないので、使えないときは getRandomValues で作る。
+export function newId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40 // 版 4
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`
+}
+
 // 端末の時刻で「年-月-日」にする。toISOString() は世界標準時になり、朝は前の日になるので使わない。
 export function toDateString(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, '0')
