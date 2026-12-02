@@ -2,7 +2,7 @@
 import { useId } from 'react'
 import CharCounter from './CharCounter.tsx'
 import { MAX_MEMO_LENGTH, MAX_MINUTES } from './records.ts'
-import { subjectButtonStyle } from './subjectStyle.ts'
+import SubjectButton from './SubjectButton.tsx'
 import type { SubjectId } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
 import { MINUTE_CHOICES, ignoreEnter, minutesOf } from './recordInput.ts'
@@ -21,16 +21,12 @@ export function SubjectPicker({ value, keep, onChange }: SubjectPickerProps) {
       <legend>教科</legend>
       <div className="choices">
         {shown(value ? [value, ...keep] : keep).map((s) => (
-          <button
+          <SubjectButton
             key={s.id}
-            type="button"
-            className="choice subject"
-            style={subjectButtonStyle(s)}
-            aria-pressed={value === s.id}
+            subject={s}
+            pressed={value === s.id}
             onClick={() => onChange(s.id)}
-          >
-            {s.label}
-          </button>
+          />
         ))}
       </div>
     </fieldset>
