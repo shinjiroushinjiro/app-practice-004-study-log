@@ -13,7 +13,7 @@ export default function Tabs({ current, onSelect, onBack }: Props) {
   const adding = current === 'add'
   if (!adding && !TABS.some((tab) => tab.screen === current)) return null
   return (
-    <nav className="tabs">
+    <nav className="tabs" aria-label="画面の切り替え">
       {TABS.map((tab) => (
         <button
           key={tab.screen}
