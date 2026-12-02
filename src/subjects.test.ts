@@ -14,11 +14,11 @@ function ratio(a: string, b: string) {
   return (x + 0.05) / (y + 0.05)
 }
 
-test('教科のボタンを選んだときの塗り（tint）は、どの教科も白との差がそろっている（1.16:1 前後）', () => {
+test('教科のボタンを選んだときの塗り（tint）は、どの教科も白との差がそろっている（1.12:1 前後）', () => {
   for (const { label, tint } of SUBJECTS) {
     const r = ratio(tint, '#ffffff')
-    expect(r, `${label}の薄さ`).toBeGreaterThan(1.13)
-    expect(r, `${label}の薄さ`).toBeLessThan(1.19)
+    expect(r, `${label}の薄さ`).toBeGreaterThan(1.09)
+    expect(r, `${label}の薄さ`).toBeLessThan(1.15)
   }
 })
 
