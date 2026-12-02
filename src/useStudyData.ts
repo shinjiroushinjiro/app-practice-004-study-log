@@ -60,6 +60,10 @@ export function useStudyData() {
         : null,
     [settingsData, displayData],
   )
+  // 注意: 描く途中で、無い日の目標を作って保存している（React の標準から外れる）。
+  // 目標は Math.random で決まるので、描くたびに作ると画面と保存がずれる。
+  // 「一度作ったら保存して、保存した日は変えない」ことで、何回描いても同じ結果にしている。
+  // useEffect に移すと、最初の描画で目標が無い状態になり、直す範囲が広い。理由は docs/quality-review/03-complete.md。
   const dailyData = useMemo(
     () => prepareDaily(today, data, goalData.goal, goalChoices),
     [today, data, goalData, goalChoices],

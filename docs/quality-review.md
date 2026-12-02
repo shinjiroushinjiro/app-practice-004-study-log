@@ -9,7 +9,7 @@
 
 ## 今後の改善（まだ残っているもの）
 詳しくは [第 3 回](quality-review/03-complete.md)。
-- 描く途中で保存している所（`useStudyData.ts` の `useMemo` の中の `prepareDaily`）を整理する
+- 描く途中で保存している所（`useStudyData.ts` の `useMemo` の中の `prepareDaily`）は、理由を書いて残した（#155。直すなら `useEffect` に移す。範囲が広いので、公開して問題が出たら）
 - 「今日」を取り直す処理を 1 か所にまとめる（`AddRecord.tsx` に、自分の「今日」がある）
 - 花が多いときの重さを確かめる（実際のブラウザで）
 - 長い関数を分ける（`useStudyData` 241 行、`AddRecord` 153 行、`App` 136 行）、教科ボタンの共通部品化
