@@ -127,8 +127,8 @@ label input {
 /* 教科のボタンは、選んだとき、その教科の色にする。塗りは、教科ごとに同じ薄さにそろえた色（--tint）、
    枠は教科の色を暗くしたもの（明るい色の教科でも、白との差が付くように）。下の太い線は、教科の色のまま */
 .subject[aria-pressed='true'] {
-  border-color: color-mix(in srgb, var(--color) 60%, black);
-  background: var(--tint);
+  border-color: color-mix(in srgb, var(--color, var(--picked)) 60%, black);
+  background: var(--tint, var(--picked-bg)); /* 色が渡されなくても、白抜けにならないように水色に戻す */
 }
 
 .primary {

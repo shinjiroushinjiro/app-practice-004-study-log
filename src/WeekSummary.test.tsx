@@ -58,6 +58,15 @@ test('今週の合計と教科別、前の週の合計が出る', () => {
   expect(screen.getByRole('listitem', { name: '木曜日 15分' })).toBeInTheDocument()
 })
 
+test('教科のボタンには、教科の色（下の線・枠・塗り）が渡る。渡し忘れると、選んでも白いまま', () => {
+  add('2026-01-12', 'sansu', 20)
+  openWeek()
+  const button = screen.getByRole('button', { name: '理科' })
+  expect(button.style.getPropertyValue('--color')).toBe('#009e73')
+  expect(button.style.getPropertyValue('--tint')).toBe('#e5f5f1')
+  expect(button.style.borderBottomColor).not.toBe('')
+})
+
 test('教科を切り替えると、曜日ごとのグラフだけが変わる', () => {
   add('2026-01-12', 'sansu', 20)
   add('2026-01-15', 'rika', 5)

@@ -1,8 +1,8 @@
 // 記録の入力欄の部品。「あとから入力」と、はかった後の欄で、同じ形にするためにまとめる。
 import { useId } from 'react'
-import type { CSSProperties } from 'react'
 import CharCounter from './CharCounter.tsx'
 import { MAX_MEMO_LENGTH, MAX_MINUTES } from './records.ts'
+import { subjectButtonStyle } from './subjectStyle.ts'
 import type { SubjectId } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
 import { MINUTE_CHOICES, ignoreEnter, minutesOf } from './recordInput.ts'
@@ -25,8 +25,7 @@ export function SubjectPicker({ value, keep, onChange }: SubjectPickerProps) {
             key={s.id}
             type="button"
             className="choice subject"
-            // 下の線は教科の色。選んだときの色は、index.css が --color と --tint から決める
-            style={{ borderBottomColor: s.color, '--color': s.color, '--tint': s.tint } as CSSProperties}
+            style={subjectButtonStyle(s)}
             aria-pressed={value === s.id}
             onClick={() => onChange(s.id)}
           >
