@@ -1,5 +1,14 @@
-import { expect, test } from 'vitest'
-import { dayLabel } from './records.ts'
+import { afterEach, expect, test, vi } from 'vitest'
+import { dayLabel, newId } from './records.ts'
+
+afterEach(() => vi.unstubAllGlobals())
+
+test('randomUUID が使えない（http）ときも、別の ID が作れる', () => {
+  vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) })
+  const a = newId()
+  expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+  expect(newId()).not.toBe(a)
+})
 
 // 日付はすべて架空
 test('月曜は「月/日」、ほかの日は日だけ', () => {

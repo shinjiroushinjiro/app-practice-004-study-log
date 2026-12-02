@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import {
   dayBefore,
   formatDate,
+  newId,
   oldestDate,
   parseDate,
   toDateString,
@@ -100,7 +101,7 @@ export default function AddRecord({ onAdd, goals }: Props) {
     const now = new Date()
     const memo = memoText.trim() // 前と後ろの空白を取る。空白だけなら空になる
     const saved = onAdd({
-      id: crypto.randomUUID(),
+      id: newId(),
       subject,
       minutes,
       date,
