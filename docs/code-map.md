@@ -7,11 +7,12 @@
 |---|---|
 | `App.tsx` | どの画面を出すかを決める |
 | `useStudyData.ts` | アプリが持つデータと、それを変える操作 |
+| `useTimer.ts` | 計測（はかる）の状態と操作（始める・止める・続ける・記録にする）。`useStudyData.ts` から呼ばれ、記録を足す `add` などを受け取る |
 | `storage.ts` | ブラウザの保存場所への読み書き（ここ以外は触らない） |
 
 「記録する」を押してから保存されるまで:
 - あとから入力: `AddRecord.tsx` → `useStudyData.ts` の `add` → `storage.ts` の `addRecord`
-- はかった後: `Timer.tsx` → `TodayScreen.tsx` → `useStudyData.ts` の `saveMeasured` → `add` → `addRecord`
+- はかった後: `Timer.tsx` → `TodayScreen.tsx` → `useStudyData.ts` → `useTimer.ts` の `saveMeasured` → `add` → `addRecord`
 
 ## 画面
 | 画面 | ファイル |
