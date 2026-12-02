@@ -7,19 +7,19 @@ import type { StudyRecord } from './records.ts'
 const HORIZON = 120 // 空と地面の境目（高さ 480 の上から 4 分の 1）
 
 // 花畑の色。ほかの画面の背景（水彩の丘）と同じ、やわらかい系統にそろえる。ここを変えると、絵の色が変わる
-// 花が主役なので、芝や空は花より淡くして、花が埋もれないようにする
+// 花が主役なので、芝や空は花より落ち着いた色にして、花が目立つようにする（花の色は FlowerArt 側。ここでは変えない）
 const COLORS = {
-  soil: '#d9bfa3', // 花が 0 輪の土
-  grass: '#abd29e',
-  sky: '#cfe9f5',
-  skyOvercast: '#d9e2e6', // うす曇り（花 10〜19 輪）。灰色でも、重くならないように淡く
+  soil: '#c9a888', // 花が 0 輪の土
+  grass: '#98c68a',
+  sky: '#b9dff0',
+  skyOvercast: '#c9d4d9', // うす曇り（花 10〜19 輪）。灰色でも、重くならないように
   cloud: '#ffffff',
-  cloudOvercast: '#bccad0',
-  sun: '#f7d56b',
-  trunk: '#a98462',
-  leaf: '#76a87e',
-  leafLine: '#5b8a66',
-  fruit: '#e57f78',
+  cloudOvercast: '#a9bac1',
+  sun: '#f2c94c',
+  trunk: '#8f6d4e',
+  leaf: '#5f9669',
+  leafLine: '#467552',
+  fruit: '#d9645d',
 }
 
 // 奥の木の大きさ。手前の木は、近くに見えるように大きく描く

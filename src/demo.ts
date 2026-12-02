@@ -1,5 +1,6 @@
 // 開発中に画面を確かめるための、架空のテスト用の記録。公開する版（build）には入らない。
 // http://localhost:5173/?demo=on で入れ、?demo=off で入れる前の内容に戻す。
+// 花の数を決めたいときは、?demo=on&flowers=10 のように書く（景色の段階を見るため。下の花の数の決まりを読むこと）。
 import type { DailyGoals } from './goals.ts'
 import { dayBefore, toDateString } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
@@ -7,6 +8,14 @@ import { replaceWithDemo, restoreFromDemo } from './storage.ts'
 
 // 過去の 37 日は 4 輪ずつ（目標 3 つ + 特別な花）、今日は 2 輪で、合わせて 150 輪
 const PAST_DAYS = 37
+const TODAY_FLOWERS = 2
+const DAILY_FLOWERS = 4
+
+// 花の数から、過去の日数を決める。今日 2 輪 + 4 輪ずつなので、2・6・10・14・…・50・…の数はちょうどになる。
+// それ以外は、その数以上で一番近い数になる（例: 20 を頼むと 22 輪）
+export function pastDaysFor(flowers: number): number {
+  return Math.max(Math.ceil((flowers - TODAY_FLOWERS) / DAILY_FLOWERS), 0)
+}
 
 const SUBJECT_CYCLE: SubjectId[] = ['kokugo', 'sansu', 'eigo', 'rika', 'shakai']
 
@@ -20,10 +29,10 @@ const MEMOS = [
   '（テスト）長いメモ。算数の文章問題を図にかいて考えたら、前よりも早く答えが出せるようになりましたよ。',
 ]
 
-export function demoData(now: Date) {
+export function demoData(now: Date, pastDays = PAST_DAYS) {
   const today = toDateString(now)
   const dates = [today]
-  for (let i = 0; i < PAST_DAYS; i++) dates.push(dayBefore(dates[i]))
+  for (let i = 0; i < pastDays; i++) dates.push(dayBefore(dates[i]))
 
   const records: StudyRecord[] = []
   const goals: DailyGoals = {}
@@ -60,18 +69,28 @@ export function demoData(now: Date) {
 
   return {
     records,
-    goal: { title: '（テスト）苦手な分数をできるようにする', startDate: dates[PAST_DAYS] },
+    goal: { title: '（テスト）苦手な分数をできるようにする', startDate: dates[pastDays] },
     goals,
   }
 }
 
-export function runDemo(mode: string) {
+export function runDemo(mode: string, flowersText: string | null = null) {
   if (mode === 'on') {
+    // 花の数の指定（開発中だけ）。書かなければ 150 輪
+    let pastDays = PAST_DAYS
+    if (flowersText !== null) {
+      const flowers = Number(flowersText)
+      if (!Number.isInteger(flowers) || flowers < TODAY_FLOWERS || flowers > 600) {
+        window.alert('flowers には、2〜600 の整数を書いてください（例: ?demo=on&flowers=10）。何も変えていません。')
+        return
+      }
+      pastDays = pastDaysFor(flowers)
+    }
     const ok = window.confirm(
       '今の保存内容を控えて、架空のテスト用の記録に入れ替えます。よいですか？\n（?demo=off で元に戻せます）',
     )
     if (!ok) return
-    const { records, goal, goals } = demoData(new Date())
+    const { records, goal, goals } = demoData(new Date(), pastDays)
     replaceWithDemo(records, goal, goals)
   }
   if (mode === 'off') {
