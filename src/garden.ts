@@ -35,7 +35,7 @@ export function treeStage(records: StudyRecord[], today: string): number {
   return Math.min(grown, MAX_TREE_STAGE)
 }
 
-// 花の数で決まる景色（花の数の区切りは仮。画面で見て直す）
+// 花の数で決まる景色（花の数の区切りは、画面で見て決めた。要件の景色の表）
 export function scenery(count: number) {
   return {
     grass: count === 0 ? 'none' : count < 10 ? 'patch' : 'all',
