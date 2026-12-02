@@ -301,3 +301,11 @@ test('メモの欄で Enter を押しても記録せず、消す確認にはメ�
   press('1月15日 理科 20分を消す')
   expect(confirm).toHaveBeenCalledWith(expect.stringContaining('メモ: てこの実験'))
 })
+
+test('下のタブに名前があり、画面を移ると見出しにフォーカスが移る（最初の表示では移らない）', () => {
+  render(<App />)
+  expect(screen.getByRole('navigation', { name: '画面の切り替え' })).toBeInTheDocument()
+  expect(document.body).toHaveFocus()
+  press('1週間')
+  expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+})

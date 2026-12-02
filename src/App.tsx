@@ -1,6 +1,6 @@
 // アプリの一番外側。どの画面を出すかを決める。
 // データと操作は useStudyData.ts、「今日」の画面は TodayScreen.tsx にある。
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AddRecord from './AddRecord.tsx'
 import ClearedPopup from './ClearedPopup.tsx'
 import ErrorMessages from './ErrorMessages.tsx'
@@ -37,6 +37,17 @@ export default function App() {
   // 「あとから入力」の「もどる」で戻る画面
   const [addFrom, setAddFrom] = useState<Screen>('today')
 
+  // 画面を移ったら、見出しにフォーカスを移す（読み上げやキーボードで、画面が変わったと分かるように）。最初の表示では移さない
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const firstRender = useRef(true)
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false
+      return
+    }
+    headingRef.current?.focus({ preventScroll: true })
+  }, [screen])
+
   // 画面を移る。前の画面の知らせと「保存できませんでした」は消す
   function go(next: Screen) {
     study.clearSaveErrors()
@@ -51,7 +62,9 @@ export default function App() {
   return (
     <DisplayContext value={display}>
       <main>
-        <h1>{confirming ? 'はかった時間を記録' : TITLES[screen]}</h1>
+        <h1 ref={headingRef} tabIndex={-1}>
+          {confirming ? 'はかった時間を記録' : TITLES[screen]}
+        </h1>
         <ErrorMessages
           messages={[
             data.error,
