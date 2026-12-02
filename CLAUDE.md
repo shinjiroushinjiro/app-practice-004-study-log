@@ -19,7 +19,7 @@
 3. **コミットする**: 作業ブランチの上で。メッセージは日本語。ブランチを作るコマンドと commit のコマンドは分ける。
 4. **PR を作る**: プッシュして `gh pr create`。本文に `Closes #<番号>`。
 5. **マージはユーザーが行う**: Claude は PR の URL を伝えて待つ。
-6. **マージ後の片付け**: `gh pr view <番号> --json state` で MERGED を確かめてから、`git switch main` → `git pull` → `git branch -d <ブランチ名>`。
+6. **マージ後の片付け**: `gh pr view <番号> --json state` で MERGED を確かめてから、`git switch main` → `git pull` → `git fetch --prune` → `git branch -d <ブランチ名>`。GitHub 側の枝は、マージ時に自動で消える設定（2026-12-02 にオン）。マージ後の直しは、新しい Issue と枝で行う。別の PR の枝の上に重ねるときは、先の PR のマージを待ってから、次の PR を作る。
 
 ## 禁止事項
 - main で直接コミットする、main へ直接プッシュする
