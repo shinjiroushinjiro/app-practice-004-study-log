@@ -21,6 +21,11 @@ const SETTINGS_LOAD_ERROR =
 const DISPLAY_LOAD_ERROR = '表示の設定を読みこめませんでした。おうちの人か先生に知らせてね。'
 const TIMER_LOAD_ERROR = 'はかっている時間を読みこめませんでした。おうちの人か先生に知らせてね。'
 
+// 「保存できませんでした」だけを消す。読み込みの知らせ（読めなかった）は残す。
+export function clearSaveError<T extends { error: string }>(current: T): T {
+  return current.error === SAVE_ERROR ? { ...current, error: '' } : current
+}
+
 // broken は「読めなかった」。error は画面の上に出す知らせ（空なら出さない）
 export type RecordsData = { records: StudyRecord[]; broken: boolean; error: string }
 export type GoalData = { goal: Goal | null; broken: boolean; error: string }

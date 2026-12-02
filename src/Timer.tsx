@@ -116,7 +116,10 @@ export default function Timer({
   onDiscard,
 }: Props) {
   const [now, setNow] = useState(() => Date.now())
-  // 最後に、はかる・一時停止・つづきを押した時刻。二度押しを見分けるのに使う
+  // 最後に、はかる・一時停止・つづきを押した時刻。二度押しを見分けるのに使う。
+  // 同じ場所のボタンが「はかる」→「一時停止」→「つづきをはかる」と入れ替わるので、
+  // 続けて 2 回押すと、2 回目が別の操作になってしまう。それを防ぐため、
+  // 押してから 0.5 秒の間は、次の押しを無効にする（その間は画面に何も出ない）。
   const pressedAt = useRef(0)
   const paused = timer?.pausedAt !== undefined
   const running = timer !== null && !timer.stoppedAt && !paused

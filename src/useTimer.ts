@@ -2,7 +2,7 @@
 // 記録を足す `add` や、記録の一覧を書きかえる `setData` は、使う側から受け取る。
 import { useCallback, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
-import { SAVE_ERROR, readRecords, readTimer } from './loaders.ts'
+import { SAVE_ERROR, clearSaveError, readRecords, readTimer } from './loaders.ts'
 import type { RecordsData } from './loaders.ts'
 import { formatDate, subjectName } from './records.ts'
 import type { MathName, StudyRecord } from './records.ts'
@@ -31,7 +31,7 @@ export function useTimer({ setData, add, mathName }: Inputs) {
   function changeTimer(write: () => TimerState | null): boolean {
     try {
       setTimerData({ timer: write(), broken: false, error: '' })
-      setData((current) => ({ ...current, error: '' }))
+      setData(clearSaveError)
       return true
     } catch {
       setTimerData(readTimer())
@@ -73,7 +73,7 @@ export function useTimer({ setData, add, mathName }: Inputs) {
     if (!saved && !add(record)) return null
     if (!discard(startedAt, stoppedAt)) {
       // 記録はできているので、「保存できませんでした」は出さない
-      setData((current) => ({ ...current, error: '' }))
+      setData(clearSaveError)
       return TIMER_NOT_CLEARED
     }
     if (saved) return TIMER_DONE_ELSEWHERE
