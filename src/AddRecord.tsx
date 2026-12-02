@@ -13,7 +13,7 @@ import type { DailyGoals } from './goals.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
 import { MemoField, NumberField, SubjectPicker, TimePicker } from './RecordFields.tsx'
-import { EMPTY_TIME, minutesOf } from './recordInput.ts'
+import { EMPTY_TIME, dateErrorOf, minutesOf } from './recordInput.ts'
 
 type DateMode = 'today' | 'yesterday' | 'other'
 const DATE_CHOICES: { mode: DateMode; label: string }[] = [
@@ -50,25 +50,16 @@ export default function AddRecord({ onAdd, goals }: Props) {
   const goalSubject = date === null ? undefined : goals?.[date]?.subject
   const keep = goalSubject ? [goalSubject] : []
 
-  // 「ほかの日」で、月と日を入れたのに使えないときの知らせ
-  let dateError = ''
-  if (dateMode === 'other' && monthText !== '' && dayText !== '' && !dateIsValid) {
-    // 同じ月日が、前の年なら記録できるか（1 月に 12 月の分を入れる場合）
-    const lastYear = parseDate(String(Number(today.slice(0, 4)) - 1), monthText, dayText)
-    const lastYearIsValid = lastYear !== null && lastYear >= oldestDate(today)
+  // 「ほかの日」で、月と日を入れたのに使えないときの知らせ（決め方は recordInput.ts）
+  const dateError = dateErrorOf({
+    isOther: dateMode === 'other',
+    yearText,
+    monthText,
+    dayText,
+    today,
+    dateIsValid,
+  })
 
-    if (!/^\d{4}$/.test(yearText.normalize('NFKC').trim())) {
-      dateError = '年は 4 けたの数字で入れてね。'
-    } else if (typedDate === null) {
-      dateError = 'その日はありません。数字をたしかめてね。'
-    } else if (typedDate > today) {
-      dateError = lastYearIsValid
-        ? 'まだ来ていない日です。年の欄をたしかめてね。'
-        : 'まだ来ていない日は、記録できません。'
-    } else {
-      dateError = '1 年より前の日は、記録できません。'
-    }
-  }
   // 画面を開いたまま日が変わっていたら「今日」を取り直す。変わっていたら true。
   function refreshToday(): boolean {
     const realToday = toDateString(new Date())
