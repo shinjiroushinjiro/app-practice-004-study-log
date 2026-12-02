@@ -19,7 +19,9 @@ const COLORS = {
   trunk: '#8f6d4e',
   leaf: '#5f9669',
   leafLine: '#467552',
-  fruit: '#d9645d',
+  pine: '#4d8a60', // ツリーの形の木
+  pineLine: '#386b4a',
+  fruit: '#e58a7a',
 }
 
 // 奥の木の大きさ。手前の木は、近くに見えるように大きく描く
@@ -39,15 +41,53 @@ const FRUIT_SPOTS = [
   [-18, -34],
 ]
 
+// 木の種類: 丸い木（実なし）、ツリーの形、実のなる丸い木。実のなる木は少なめにして、赤い点が増えすぎないようにする
+type TreeKind = 'round' | 'pine' | 'fruit'
+const TREE_KINDS: TreeKind[] = ['round', 'pine', 'fruit', 'round', 'pine']
+
+// 種類は、木の列と並び順で決める（開き直しても同じ。保存しない）
+function treeKind(row: number, index: number): TreeKind {
+  return TREE_KINDS[(index + row * 2) % TREE_KINDS.length]
+}
+
 // x, y は幹の根元
-function Tree({ x, y, stage, ratio = 1 }: { x: number; y: number; stage: number; ratio?: number }) {
+function Tree({
+  x,
+  y,
+  stage,
+  kind,
+  ratio = 1,
+}: {
+  x: number
+  y: number
+  stage: number
+  kind: TreeKind
+  ratio?: number
+}) {
   return (
     <g className="tree" transform={`translate(${x} ${y}) scale(${TREE_SCALE[stage] * ratio})`}>
-      <rect x={-5} y={-28} width={10} height={28} fill={COLORS.trunk} />
-      <circle cx={0} cy={-48} r={28} fill={COLORS.leaf} stroke={COLORS.leafLine} strokeWidth={2} />
-      {FRUIT_SPOTS.slice(0, FRUITS[stage]).map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r={4} fill={COLORS.fruit} />
-      ))}
+      {kind === 'pine' ? (
+        <>
+          <rect x={-4} y={-22} width={8} height={22} fill={COLORS.trunk} />
+          {/* 三角を 3 枚、下から重ねる */}
+          {[
+            '-26,-18 26,-18 0,-52',
+            '-21,-38 21,-38 0,-68',
+            '-15,-56 15,-56 0,-86',
+          ].map((points) => (
+            <polygon key={points} points={points} fill={COLORS.pine} stroke={COLORS.pineLine} strokeWidth={2} strokeLinejoin="round" />
+          ))}
+        </>
+      ) : (
+        <>
+          <rect x={-5} y={-28} width={10} height={28} fill={COLORS.trunk} />
+          <circle cx={0} cy={-48} r={28} fill={COLORS.leaf} stroke={COLORS.leafLine} strokeWidth={2} />
+          {kind === 'fruit' &&
+            FRUIT_SPOTS.slice(0, FRUITS[stage]).map(([cx, cy], i) => (
+              <circle key={i} cx={cx} cy={cy} r={3.5} fill={COLORS.fruit} />
+            ))}
+        </>
+      )}
     </g>
   )
 }
@@ -105,11 +145,17 @@ export default function Garden({ records, goals, today }: Props) {
 
         {/* 奥の木。2 列目は手前に、半分ずらして並べる */}
         {Array.from({ length: view.backTrees }, (_, i) => (
-          <Tree key={i} x={view.backTrees === 4 ? 45 + i * 90 : 20 + i * 40} y={HORIZON + 8} stage={stage} />
+          <Tree
+            key={i}
+            x={view.backTrees === 4 ? 45 + i * 90 : 20 + i * 40}
+            y={HORIZON + 8}
+            stage={stage}
+            kind={treeKind(0, i)}
+          />
         ))}
         {view.secondRow &&
           Array.from({ length: 8 }, (_, i) => (
-            <Tree key={i} x={40 + i * 40} y={HORIZON + 44} stage={stage} />
+            <Tree key={i} x={40 + i * 40} y={HORIZON + 44} stage={stage} kind={treeKind(1, i)} />
           ))}
 
         {/* 手前の花が奥の花に重なるように、上から順に描く */}
@@ -122,7 +168,9 @@ export default function Garden({ records, goals, today }: Props) {
           ))}
 
         {view.frontTrees &&
-          [20, 340].map((x) => <Tree key={x} x={x} y={476} stage={stage} ratio={FRONT_RATIO} />)}
+          [20, 340].map((x, i) => (
+            <Tree key={x} x={x} y={476} stage={stage} kind={treeKind(2, i)} ratio={FRONT_RATIO} />
+          ))}
       </svg>
 
       <p className="summary">

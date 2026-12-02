@@ -81,6 +81,19 @@ test('花の数だけ花を描き、回数と日数を出す', () => {
   expect(screen.getByText('目標ができた回数 12回・記録した日 6日')).toBeInTheDocument()
 })
 
+test('木は、丸い木・ツリーの形・実のなる木が混ざり、実のない木もある', () => {
+  const { goals, records } = days(60) // 花が多く、木が大きく育つ（段階 3）
+  const { container } = render(<Garden goals={goals} records={records} today="2026-04-01" />)
+  const trees = [...container.querySelectorAll('.tree')]
+  expect(trees.length).toBeGreaterThan(10)
+
+  const pine = trees.filter((t) => t.querySelector('polygon'))
+  const fruit = trees.filter((t) => t.querySelector('circle[r="3.5"]'))
+  expect(pine.length).toBeGreaterThan(0) // ツリーの形がある
+  expect(fruit.length).toBeGreaterThan(0) // 実のなる木がある
+  expect(trees.length - fruit.length).toBeGreaterThan(fruit.length) // 実のない木のほうが多い
+})
+
 test('下のタブから花畑を開ける。花が無いときは、そう伝える', () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: '花畑' }))
