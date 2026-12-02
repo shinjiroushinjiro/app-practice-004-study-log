@@ -1,4 +1,4 @@
-// 「花畑」の画面。見るだけで、押す操作は無い。絵は仮のもの。
+// 「花畑」の画面。見るだけで、押す操作は無い。
 import { FlowerArt } from './Flower.tsx'
 import { MAX_TREE_STAGE, allFlowers, flowerSpots, recordedDates, scenery, treeStage } from './garden.ts'
 import type { DailyGoals } from './goals.ts'
