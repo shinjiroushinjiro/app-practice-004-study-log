@@ -115,7 +115,7 @@ label input {
 /* 選んだボタンは、うすい水色の塗りと、濃い青の枠。色だけでなく ✓ と太字でも分かるようにする */
 .choice[aria-pressed='true'] {
   border-color: var(--picked);
-  background: var(--sky);
+  background: var(--picked-bg);
   color: var(--ink);
   font-weight: bold;
 }
@@ -767,6 +767,7 @@ main:has(.timer) {
   --sky: #a9dcf5;
   --sky-deep: #5fa8cf;
   --picked: #1f5f86; /* 選んだボタンの枠 */
+  --picked-bg: #d3ecf9; /* 選んだボタンの塗り。うすくして、枠・✓・太字で分かるようにする */
   --mint: #b9e8d3;
   --yellow: #ffefb0;
   --line: #a9cbb9;
