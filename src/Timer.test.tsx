@@ -63,6 +63,17 @@ test('教科を選ばずにはかり始め、止めた後に選ぶまで記録�
   expect(area().getByRole('button', { name: '記録する' })).toBeEnabled()
 })
 
+test('「おわる」を押すと見出しにフォーカスが移り、「はかるのを続ける」でも移る', () => {
+  render(<App />)
+  start()
+  pass(5)
+  expect(document.body).toHaveFocus()
+  press('おわる')
+  expect(screen.getByRole('heading', { name: 'はかった時間を記録' })).toHaveFocus()
+  press('はかるのを続ける')
+  expect(screen.getByRole('heading', { level: 1 })).toHaveFocus()
+})
+
 test('はかって、止めて、直してから記録する', () => {
   render(<App />)
   start()

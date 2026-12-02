@@ -37,7 +37,11 @@ export default function App() {
   // 「あとから入力」の「もどる」で戻る画面
   const [addFrom, setAddFrom] = useState<Screen>('today')
 
-  // 画面を移ったら、見出しにフォーカスを移す（読み上げやキーボードで、画面が変わったと分かるように）。最初の表示では移さない
+  // はかり終わった後の入力欄は「今日」の画面だが、何の画面か分かる見出しにする
+  const confirming = screen === 'today' && !!study.timerData.timer?.stoppedAt && !data.broken
+
+  // 画面を移ったら（「おわる」で入力欄に変わったときも）、見出しにフォーカスを移す。
+  // 読み上げやキーボードで、画面が変わったと分かるように。最初の表示では移さない
   const headingRef = useRef<HTMLHeadingElement>(null)
   const firstRender = useRef(true)
   useEffect(() => {
@@ -46,7 +50,7 @@ export default function App() {
       return
     }
     headingRef.current?.focus({ preventScroll: true })
-  }, [screen])
+  }, [screen, confirming])
 
   // 画面を移る。前の画面の知らせと「保存できませんでした」は消す
   function go(next: Screen) {
@@ -55,9 +59,6 @@ export default function App() {
     if (next === 'add') setAddFrom(screen)
     setScreen(next)
   }
-
-  // はかり終わった後の入力欄は「今日」の画面だが、何の画面か分かる見出しにする
-  const confirming = screen === 'today' && !!study.timerData.timer?.stoppedAt && !data.broken
 
   return (
     <DisplayContext value={display}>
