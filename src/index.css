@@ -9,11 +9,13 @@ main {
   padding: 20px 16px;
 }
 
-/* 画面の一番上の見出し。上下の余白を詰める */
+/* 画面の一番上の見出し。上下は、窮屈に見えないように空ける */
 h1 {
-  margin: 0 0 8px;
+  margin: 14px 0 24px;
   font-size: 1.5em;
+  letter-spacing: 0.08em;
   text-align: center;
+  text-shadow: 0 0 8px #fff;
 }
 
 button,
@@ -247,11 +249,13 @@ h3 {
   right: 12px;
   box-sizing: border-box;
   display: flex;
-  gap: 8px;
+  gap: 6px; /* タブが 4 つ + 1 つあるので、少し詰める */
   max-width: 420px;
   margin: 0 auto;
-  padding: 8px 16px;
-  background: #fff;
+  padding: 8px 8px 20px;
+  border-radius: 18px 18px 0 0;
+  background: rgb(255 255 255 / 95%); /* 半透明のまま。下に記録の続きがあると分かる */
+  box-shadow: 0 -2px 8px rgb(0 0 0 / 15%); /* 上に影を出して、下に回り込んだ白い記録との境目を分かりやすくする */
 }
 
 /* キーボードで移動したとき、選んでいるボタンがタブの裏に入らないようにする */
@@ -265,12 +269,17 @@ main:has(.tabs) {
 }
 
 .tabs button {
-  flex: 1;
+  flex: 1 1 auto;
+  padding: 0 2px;
+  font-size: 0.85em;
+  white-space: nowrap; /* 文字が折り返さないようにする */
 }
 
+/* 今いる画面のタブ */
 .tabs button[aria-current='page'] {
-  border-color: #222;
+  border-color: #cfae2e;
   border-top-width: 6px;
+  background: var(--yellow);
   font-weight: bold;
 }
 
@@ -487,18 +496,6 @@ main:has(.tabs) {
   color: #555;
 }
 
-/* タブが 4 つになるので、文字が折り返さないようにする */
-.tabs {
-  gap: 6px;
-  padding: 8px 8px 20px;
-}
-
-.tabs button {
-  padding: 0 2px;
-  font-size: 0.85em;
-  white-space: nowrap;
-}
-
 /* ここから「まとめの紙」の画面 */
 .report-head {
   display: flex;
@@ -613,6 +610,7 @@ main:has(.tabs) {
 /* タイマーが主役。「はかる」「一時停止」「おわる」も大きくする */
 .timer > .primary {
   min-height: 72px;
+  border-radius: 999px;
   font-size: 1.4em;
   font-weight: bold;
 }
@@ -647,23 +645,20 @@ main:has(.tabs) {
   margin-bottom: 8px;
 }
 
-/* 下の列の「あとから入力」。タブと見分けられるように、色を反対にする */
+/* 下の列の「あとから入力」。タブと見分けられるように、ミント色にする */
 .tabs .tab-add {
-  border-color: #222;
-  background: #222;
-  color: #fff;
+  border-color: #5eb895;
+  background: var(--mint);
+  color: var(--ink);
   line-height: 1.2;
 }
 
-.tabs button {
-  flex: 1 1 auto;
-}
-
-/* 「おわる」は赤。一時停止と押しまちがえないように、間を空ける */
+/* 「おわる」「消す」は赤（白い字が読める濃さは保ちつつ、少し抑える）。一時停止と押しまちがえないように、間を空ける */
 .timer > .timer-stop {
   margin-top: 16px;
-  border-color: #c62828;
-  background: #c62828;
+  border-color: #bd4b48;
+  background: #bd4b48;
+  box-shadow: 0 4px 0 #8a3431;
   color: #fff;
 }
 
@@ -701,8 +696,9 @@ main:has(.timer) {
 
 /* 消すボタン。「おわる」と同じ赤で、目立たせる */
 .danger {
-  border-color: #c62828;
-  background: #c62828;
+  border-color: #bd4b48;
+  border-radius: 999px;
+  background: #bd4b48;
   color: #fff;
   font-weight: bold;
 }
@@ -785,11 +781,6 @@ main {
   padding-inline: 12px;
 }
 
-h1 {
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 8px #fff;
-}
-
 /* 入力欄や表は、背景に負けないように白い枠の上に置く */
 main > form,
 main > section:not(.timer, .today-goal, .today-flowers),
@@ -859,39 +850,9 @@ input {
   color: #fff;
 }
 
-.timer > .primary {
-  border-radius: 999px;
-}
-
-.timer > .timer-stop {
-  background: #c62828;
-  box-shadow: 0 4px 0 #861b1b;
-}
-
-.danger {
-  border-radius: 999px;
-}
-
 .timer-time,
 .timer .summary {
   text-shadow: 0 0 10px #fff;
-}
-
-.tabs {
-  border-radius: 18px 18px 0 0;
-  background: rgb(255 255 255 / 95%); /* 半透明のまま。下に記録の続きがあると分かる */
-  box-shadow: 0 -2px 8px rgb(0 0 0 / 15%); /* 上に影を出して、下に回り込んだ白い記録との境目を分かりやすくする */
-}
-
-.tabs button[aria-current='page'] {
-  border-color: #cfae2e;
-  background: var(--yellow);
-}
-
-.tabs .tab-add {
-  border-color: #5eb895;
-  background: var(--mint);
-  color: var(--ink);
 }
 
 .popup {
@@ -932,11 +893,6 @@ input {
 
 .subject-bars li {
   margin-bottom: 5px;
-}
-
-/* 画面の名前の上下は、窮屈に見えないように空ける */
-h1 {
-  margin: 14px 0 24px;
 }
 
 /* 背の低い画面から中くらいの画面では詰めて、「おわる」がタブに隠れないようにする */
@@ -1158,17 +1114,6 @@ main > .report + .primary {
   .today-goal .today-goal-text {
     font-size: 1.05em;
   }
-}
-
-/* 「おわる」「消す」の赤は、少しだけ抑える（白い字が読める濃さは保つ） */
-.timer > .timer-stop,
-.danger {
-  border-color: #bd4b48;
-  background: #bd4b48;
-}
-
-.timer > .timer-stop {
-  box-shadow: 0 4px 0 #8a3431;
 }
 
 /* 曜日の下の日付。小さく、曜日の下に 1 行 */
