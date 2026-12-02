@@ -6,6 +6,22 @@ import type { StudyRecord } from './records.ts'
 
 const HORIZON = 120 // 空と地面の境目（高さ 480 の上から 4 分の 1）
 
+// 花畑の色。ほかの画面の背景（水彩の丘）と同じ、やわらかい系統にそろえる。ここを変えると、絵の色が変わる
+// 花が主役なので、芝や空は花より淡くして、花が埋もれないようにする
+const COLORS = {
+  soil: '#d9bfa3', // 花が 0 輪の土
+  grass: '#abd29e',
+  sky: '#cfe9f5',
+  skyOvercast: '#d9e2e6', // うす曇り（花 10〜19 輪）。灰色でも、重くならないように淡く
+  cloud: '#ffffff',
+  cloudOvercast: '#bccad0',
+  sun: '#f7d56b',
+  trunk: '#a98462',
+  leaf: '#76a87e',
+  leafLine: '#5b8a66',
+  fruit: '#e57f78',
+}
+
 // 奥の木の大きさ。手前の木は、近くに見えるように大きく描く
 const TREE_SCALE = [0.45, 0.55, 0.65, 0.75]
 const FRONT_RATIO = 1.5
@@ -27,10 +43,10 @@ const FRUIT_SPOTS = [
 function Tree({ x, y, stage, ratio = 1 }: { x: number; y: number; stage: number; ratio?: number }) {
   return (
     <g className="tree" transform={`translate(${x} ${y}) scale(${TREE_SCALE[stage] * ratio})`}>
-      <rect x={-5} y={-28} width={10} height={28} fill="#8d5a34" />
-      <circle cx={0} cy={-48} r={28} fill="#3e8e41" stroke="#2e6b31" strokeWidth={2} />
+      <rect x={-5} y={-28} width={10} height={28} fill={COLORS.trunk} />
+      <circle cx={0} cy={-48} r={28} fill={COLORS.leaf} stroke={COLORS.leafLine} strokeWidth={2} />
       {FRUIT_SPOTS.slice(0, FRUITS[stage]).map(([cx, cy], i) => (
-        <circle key={i} cx={cx} cy={cy} r={4} fill="#d32f2f" />
+        <circle key={i} cx={cx} cy={cy} r={4} fill={COLORS.fruit} />
       ))}
     </g>
   )
@@ -76,15 +92,15 @@ export default function Garden({ records, goals, today }: Props) {
   return (
     <section>
       <svg className="garden" viewBox="0 0 360 480" role="img" aria-label={label}>
-        <rect width={360} height={480} fill={view.grass === 'all' ? '#9ccc65' : '#a1795a'} />
-        {view.grass === 'patch' && <ellipse cx={180} cy={300} rx={110} ry={85} fill="#9ccc65" />}
+        <rect width={360} height={480} fill={view.grass === 'all' ? COLORS.grass : COLORS.soil} />
+        {view.grass === 'patch' && <ellipse cx={180} cy={300} rx={110} ry={85} fill={COLORS.grass} />}
 
         {view.sky !== 'none' && (
-          <rect width={360} height={HORIZON} fill={view.sky === 'overcast' ? '#cfd8dc' : '#b3e5fc'} />
+          <rect width={360} height={HORIZON} fill={view.sky === 'overcast' ? COLORS.skyOvercast : COLORS.sky} />
         )}
-        {view.sun && <circle cx={308} cy={30} r={20} fill="#ffca28" />}
+        {view.sun && <circle cx={308} cy={30} r={20} fill={COLORS.sun} />}
         {CLOUD_SPOTS.slice(0, view.clouds).map(([x, y], i) => (
-          <Cloud key={i} x={x} y={y} color={view.sky === 'overcast' ? '#90a4ae' : '#fff'} />
+          <Cloud key={i} x={x} y={y} color={view.sky === 'overcast' ? COLORS.cloudOvercast : COLORS.cloud} />
         ))}
 
         {/* 奥の木。2 列目は手前に、半分ずらして並べる */}
