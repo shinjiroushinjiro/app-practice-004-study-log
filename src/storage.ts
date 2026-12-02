@@ -3,7 +3,7 @@ import { DEFAULT_DISPLAY } from './display.ts'
 import type { DisplaySettings } from './display.ts'
 import { DEFAULT_GOAL_SETTINGS, GOAL_MINUTES, MAX_SKIPS, MEMO_TOPICS } from './goals.ts'
 import type { DailyGoal, DailyGoals, Goal, GoalInput, GoalSettings } from './goals.ts'
-import { SUBJECTS, toDateString } from './records.ts'
+import { MAX_MINUTES, SUBJECTS, isDateString, toDateString } from './records.ts'
 import type { StudyRecord } from './records.ts'
 import type { TimerState } from './timer.ts'
 
@@ -20,8 +20,11 @@ function isRecord(value: unknown): value is StudyRecord {
   return (
     typeof r.id === 'string' &&
     SUBJECTS.some((s) => s.id === r.subject) &&
-    typeof r.minutes === 'number' &&
+    Number.isInteger(r.minutes) &&
+    r.minutes! >= 1 &&
+    r.minutes! <= MAX_MINUTES &&
     typeof r.date === 'string' &&
+    isDateString(r.date) &&
     typeof r.createdAt === 'string' &&
     (r.memo === undefined || typeof r.memo === 'string')
   )
@@ -35,6 +38,10 @@ export function loadRecords(): StudyRecord[] {
   const data: unknown = JSON.parse(text)
   if (!Array.isArray(data) || !data.every(isRecord)) {
     throw new Error('保存されている記録の形がちがいます')
+  }
+  // 同じ id が 2 件あると、一覧の目印が重なり、「消す」で 2 件とも消える
+  if (new Set(data.map((r) => r.id)).size !== data.length) {
+    throw new Error('保存されている記録の id が重なっています')
   }
   return data
 }

@@ -97,6 +97,13 @@ export function parseMinutes(text: string): number | null {
   return minutes !== null && minutes >= 1 && minutes <= MAX_MINUTES ? minutes : null
 }
 
+// 保存されている日付の文字が、「2026-01-31」の形で、実在する日か。
+export function isDateString(text: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(text)) return false
+  const [year, month, day] = text.split('-').map(Number)
+  return toDateString(new Date(year, month - 1, day)) === text
+}
+
 // 「年」「月」「日」の欄を日付にする。2 月 30 日のような無い日は null。
 export function parseDate(yearText: string, monthText: string, dayText: string): string | null {
   const year = toNumber(yearText)
