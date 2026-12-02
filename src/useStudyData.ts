@@ -9,6 +9,7 @@ import { createDailyGoal, judgeGoals, newlyDone, settingsFor } from './goals.ts'
 import type { GoalInput, GoalSettings } from './goals.ts'
 import {
   SAVE_ERROR,
+  clearSaveError,
   readDisplay,
   readGoal,
   readRecords,
@@ -84,12 +85,10 @@ export function useStudyData() {
 
   // 「保存できませんでした」を消す（読み込みの知らせは残す）
   function clearSaveErrors() {
-    const clear = <T extends { error: string }>(current: T): T =>
-      current.error === SAVE_ERROR ? { ...current, error: '' } : current
-    setData(clear)
-    setGoalData(clear)
-    setSettingsData(clear)
-    setDisplayData(clear)
+    setData(clearSaveError)
+    setGoalData(clearSaveError)
+    setSettingsData(clearSaveError)
+    setDisplayData(clearSaveError)
   }
 
   // ---- 記録 ----
@@ -140,7 +139,8 @@ export function useStudyData() {
   function skip(index: number) {
     try {
       skipGoal(today, index)
-      // 一覧を作り直すと、画面が保存先を読み直す
+      // 一覧を作り直すと、画面が保存先を読み直す。
+      // clearSaveError は消すものが無いと同じ物を返すので、ここでは使えない
       setData((current) => ({ ...current, error: '' }))
     } catch {
       setData((current) => ({ ...current, error: SAVE_ERROR }))
