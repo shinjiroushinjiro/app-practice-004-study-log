@@ -775,7 +775,7 @@ main:has(.timer) {
   --sky-deep: #5fa8cf;
   --picked: #1f5f86; /* 選んだボタンの枠 */
   --picked-bg: #e6f4fb; /* 選んだボタンの塗り。うすくして、枠・✓・太字で分かるようにする */
-  --mint: #b9e8d3;
+  --mint: #d9f3e8; /* 「あとから入力」のタブ。白との差 1.17:1（最初は #b9e8d3 で 1.35:1） */
   --yellow: #ffefb0;
   --line: #a9cbb9;
   --card: rgb(255 255 255 / 90%);
