@@ -69,7 +69,7 @@ test('確認欄の下に、メモの一文を出す（入力欄ではない。�
   add('sansu', 10, '2026-01-13', '分数ができた')
   open()
 
-  expect(screen.getByText('メモ: 何かありましたら、書いてください。')).toBeInTheDocument()
+  expect(screen.getByText('メモ: ご意見やご要望などがございましたら、ご自由にご記入ください。')).toBeInTheDocument()
   // 紙に書く一文なので、画面の入力欄は増えない
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
 })
