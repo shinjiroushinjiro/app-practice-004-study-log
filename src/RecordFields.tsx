@@ -2,6 +2,7 @@
 import { useId } from 'react'
 import CharCounter from './CharCounter.tsx'
 import { MAX_MEMO_LENGTH, MAX_MINUTES } from './records.ts'
+import { subjectButtonStyle } from './subjectStyle.ts'
 import type { SubjectId } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
 import { MINUTE_CHOICES, ignoreEnter, minutesOf } from './recordInput.ts'
@@ -24,7 +25,7 @@ export function SubjectPicker({ value, keep, onChange }: SubjectPickerProps) {
             key={s.id}
             type="button"
             className="choice subject"
-            style={{ borderBottomColor: s.color }}
+            style={subjectButtonStyle(s)}
             aria-pressed={value === s.id}
             onClick={() => onChange(s.id)}
           >

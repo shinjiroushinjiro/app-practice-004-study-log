@@ -15,6 +15,7 @@ export function subjectsFor(display: DisplaySettings) {
   return SUBJECTS.map((s) => ({
     id: s.id,
     color: s.color,
+    tint: s.tint,
     label: subjectName(s.id, display.mathName),
     visible: display.visible.includes(s.id),
   }))

@@ -14,6 +14,7 @@ import {
   weekDates,
 } from './records.ts'
 import type { StudyRecord, SubjectId } from './records.ts'
+import { subjectButtonStyle } from './subjectStyle.ts'
 import { useSubjects } from './useSubjects.ts'
 
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日']
@@ -104,7 +105,7 @@ export default function WeekSummary({ records, goals }: Props) {
             key={s.id}
             type="button"
             className="choice subject"
-            style={{ borderBottomColor: s.color }}
+            style={subjectButtonStyle(s)}
             aria-pressed={selected === s.id}
             onClick={() => setSelected(s.id)}
           >
