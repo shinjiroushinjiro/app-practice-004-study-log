@@ -17,6 +17,8 @@ import { useSubjects } from './useSubjects.ts'
 const WEEKDAYS = ['月', '火', '水', '木', '金', '土', '日']
 // 紙 1 枚に収まるように、一言メモはこの件数まで（新しいほうを残す）
 export const MAX_REPORT_MEMOS = 10
+// 一言メモがこの件数以上の週は、手書きのメモ欄を小さくする
+const MANY_MEMOS = 6
 
 type Props = {
   title: string | null // 大きい目標。まだ無ければ null
@@ -111,6 +113,15 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
             <span>先生</span>
             <span>おうちの人</span>
           </div>
+        </div>
+
+        {/* 紙に手で書き込む欄（入力欄ではない。何も保存しない）。一言メモが多い週は、小さくして 1 枚に収める */}
+        <div className="report-note">
+          <h3>先生・おうちの人のメモ（手書き）</h3>
+          <div
+            className={shown.length >= MANY_MEMOS ? 'report-lines small' : 'report-lines'}
+            aria-hidden="true"
+          />
         </div>
       </section>
 
