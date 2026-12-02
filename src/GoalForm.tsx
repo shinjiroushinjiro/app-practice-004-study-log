@@ -1,6 +1,7 @@
 // 「目標を決める」画面の入力欄。大きい目標の文章 → 決める。
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
+import CharCounter from './CharCounter.tsx'
 import { MAX_GOAL_LENGTH } from './goals.ts'
 import type { Goal, GoalInput } from './goals.ts'
 
@@ -13,6 +14,7 @@ type Props = {
 export default function GoalForm({ goal, onSave, onOpenSettings }: Props) {
   // 開いたときは、今の目標を入れておく
   const [title, setTitle] = useState(goal?.title ?? '')
+  const counterId = useId()
 
   const ready = title.trim() !== ''
   // 書きかけのまま別の画面に移ると消えるので、移れないようにする
@@ -28,7 +30,6 @@ export default function GoalForm({ goal, onSave, onOpenSettings }: Props) {
     <form onSubmit={handleSubmit} noValidate>
       <label>
         大きい目標
-        <span className="hint">（{MAX_GOAL_LENGTH}文字まで）</span>
         {/* 長い目標も全文が読めるように、数行の欄にする。改行は入れない */}
         <textarea
           rows={3}
@@ -48,8 +49,10 @@ export default function GoalForm({ goal, onSave, onOpenSettings }: Props) {
           onKeyDown={(e) => {
             if (e.key === 'Enter') e.preventDefault()
           }}
+          aria-describedby={counterId}
         />
       </label>
+      <CharCounter id={counterId} length={title.length} max={MAX_GOAL_LENGTH} />
 
       {!ready && <p className="summary">大きい目標を書いてね。</p>}
       <button type="submit" className="primary" disabled={!ready}>

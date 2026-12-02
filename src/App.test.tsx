@@ -257,18 +257,18 @@ test('一言メモは前後の空白を取って保存し、一覧に出して�
   openForm()
   press('国語')
   press('5分')
-  type('一言メモ（まとめの紙にのります。50文字まで）', '　漢字をもう一回 ')
+  type('一言メモ（まとめの紙にのります）', '　漢字をもう一回 ')
   press('記録する')
   expect(loadRecords()[0].memo).toBe('漢字をもう一回')
   expect(screen.getByText('漢字をもう一回')).toBeInTheDocument()
-  expect(screen.getByLabelText('一言メモ（まとめの紙にのります。50文字まで）')).toHaveValue('')
+  expect(screen.getByLabelText('一言メモ（まとめの紙にのります）')).toHaveValue('')
 })
 
 test('メモが空白だけなら、memo の項目を作らない', () => {
   openForm()
   press('国語')
   press('5分')
-  type('一言メモ（まとめの紙にのります。50文字まで）', ' 　 ')
+  type('一言メモ（まとめの紙にのります）', ' 　 ')
   press('記録する')
   expect(loadRecords()[0]).not.toHaveProperty('memo')
 })
@@ -277,19 +277,19 @@ test('保存できなかったときは、打ったメモを残す', () => {
   openForm()
   press('国語')
   press('5分')
-  type('一言メモ（まとめの紙にのります。50文字まで）', 'つぎは音読')
+  type('一言メモ（まとめの紙にのります）', 'つぎは音読')
   vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('いっぱい')
   })
   press('記録する')
-  expect(screen.getByLabelText('一言メモ（まとめの紙にのります。50文字まで）')).toHaveValue('つぎは音読')
+  expect(screen.getByLabelText('一言メモ（まとめの紙にのります）')).toHaveValue('つぎは音読')
 })
 
 test('メモの欄で Enter を押しても記録せず、消す確認にはメモも出る', () => {
   openForm()
   press('国語')
   press('5分')
-  const field = screen.getByLabelText('一言メモ（まとめの紙にのります。50文字まで）')
+  const field = screen.getByLabelText('一言メモ（まとめの紙にのります）')
   // fireEvent は、preventDefault されると false を返す
   expect(fireEvent.keyDown(field, { key: 'Enter' })).toBe(false)
 

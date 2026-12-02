@@ -1,4 +1,6 @@
 // 記録の入力欄の部品。「あとから入力」と、はかった後の欄で、同じ形にするためにまとめる。
+import { useId } from 'react'
+import CharCounter from './CharCounter.tsx'
 import { MAX_MEMO_LENGTH, MAX_MINUTES } from './records.ts'
 import type { SubjectId } from './records.ts'
 import { useSubjects } from './useSubjects.ts'
@@ -115,17 +117,22 @@ export function TimePicker({
 }
 
 export function MemoField({ value, onChange }: { value: string; onChange: (text: string) => void }) {
+  const counterId = useId()
   return (
-    <label>
-      一言メモ
-      <span className="hint">（まとめの紙にのります。{MAX_MEMO_LENGTH}文字まで）</span>
-      <input
-        type="text"
-        maxLength={MAX_MEMO_LENGTH}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={ignoreEnter}
-      />
-    </label>
+    <>
+      <label>
+        一言メモ
+        <span className="hint">（まとめの紙にのります）</span>
+        <input
+          type="text"
+          maxLength={MAX_MEMO_LENGTH}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={ignoreEnter}
+          aria-describedby={counterId}
+        />
+      </label>
+      <CharCounter id={counterId} length={value.length} max={MAX_MEMO_LENGTH} />
+    </>
   )
 }
