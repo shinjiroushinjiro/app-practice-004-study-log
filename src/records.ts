@@ -1,13 +1,14 @@
 // 記録 1 件の形と、記録についての決まりごと。画面や保存のことは書かない。
 
+// color: 花・棒・ボタンの下の線の色。tint: 教科のボタンを選んだときの塗り（color を白と混ぜて、どの教科も白との差が 1.16:1 の同じ薄さにそろえた色）
 export const SUBJECTS = [
-  { id: 'kokugo', label: '国語', color: '#d55e00' },
-  { id: 'sansu', label: '算数', color: '#0072b2' },
-  { id: 'eigo', label: '英語', color: '#cc79a7' },
-  { id: 'rika', label: '理科', color: '#009e73' },
-  { id: 'shakai', label: '社会', color: '#e69f00' },
-  { id: 'test', label: 'テスト', color: '#332288' },
-  { id: 'other', label: 'その他', color: '#888888' },
+  { id: 'kokugo', label: '国語', color: '#d55e00', tint: '#faebdf' },
+  { id: 'sansu', label: '算数', color: '#0072b2', tint: '#e3eff7' },
+  { id: 'eigo', label: '英語', color: '#cc79a7', tint: '#f7eaf1' },
+  { id: 'rika', label: '理科', color: '#009e73', tint: '#def2ed' },
+  { id: 'shakai', label: '社会', color: '#e69f00', tint: '#faedcf' },
+  { id: 'test', label: 'テスト', color: '#332288', tint: '#eeecf5' },
+  { id: 'other', label: 'その他', color: '#888888', tint: '#eeeeee' },
 ] as const
 
 export type SubjectId = (typeof SUBJECTS)[number]['id']
