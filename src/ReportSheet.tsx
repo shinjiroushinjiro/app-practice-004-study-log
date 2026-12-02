@@ -112,6 +112,9 @@ export default function ReportSheet({ title, titleBroken, records, goals, today,
             <span>おうちの人</span>
           </div>
         </div>
+
+        {/* おまけの一文。画面には出さず、印刷のときだけ出す（線や枠は付けない。何も保存しない） */}
+        <p className="report-note">メモ: ご意見やご要望などがございましたら、ご自由にご記入ください。</p>
       </section>
 
       {/* 中身を読んで確かめてから押せるように、紙の下に置く */}

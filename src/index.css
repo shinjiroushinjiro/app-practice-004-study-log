@@ -544,6 +544,11 @@ main:has(.tabs) {
   font-size: 0.85em;
 }
 
+/* 紙の下のおまけの一文。画面には出さない（印刷のときだけ、下の @media print で出す） */
+.report-note {
+  display: none;
+}
+
 /* 印刷では、紙に要らないものを出さない */
 @media print {
   @page {
@@ -585,6 +590,13 @@ main:has(.tabs) {
   .report .week-flowers .flower {
     width: 28px;
     height: 28px;
+  }
+
+  /* 確認欄との間を少し空ける */
+  .report .report-note {
+    display: block;
+    margin: 8mm 0 0 14px;
+    font-size: 10pt;
   }
 
   .report-confirm,
