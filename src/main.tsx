@@ -18,7 +18,7 @@ function render(element: HTMLElement) {
 const demo = import.meta.env.DEV ? new URLSearchParams(location.search).get('demo') : null
 if (import.meta.env.DEV && demo) {
   void import('./demo.ts')
-    .then(({ runDemo }) => runDemo(demo))
+    .then(({ runDemo }) => runDemo(demo, new URLSearchParams(location.search).get('flowers')))
     .catch((error: unknown) => window.alert(`テスト用の記録を出し入れできませんでした: ${error}`))
     .finally(() => {
       history.replaceState(null, '', location.pathname) // 読み直しで、もう一度動かないようにする
