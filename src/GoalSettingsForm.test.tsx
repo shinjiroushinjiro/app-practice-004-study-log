@@ -59,11 +59,11 @@ test('教科か時間が 1 つも無いと、知らせて決められない', ()
   openSettings()
   check('5分')
   check('10分')
-  expect(screen.getByText('時間を 1 つ以上えらんでね。')).toBeInTheDocument()
+  expect(screen.getByText('時間を1つ以上えらんでね。')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: '決める' })).toBeDisabled()
 
   for (const name of ['国語', '算数', '英語', '理科', '社会']) check(name)
-  expect(screen.getByText('教科と時間を 1 つ以上えらんでね。')).toBeInTheDocument()
+  expect(screen.getByText('教科と時間を1つ以上えらんでね。')).toBeInTheDocument()
 })
 
 test('「もどる」では保存しない', () => {
@@ -82,7 +82,7 @@ test('大きい目標が書きかけの間は、設定を開けない', () => {
 
   fireEvent.change(input, { target: { value: '書きかけ' } })
   expect(screen.getByRole('button', { name: /今日の目標の設定/ })).toBeDisabled()
-  expect(screen.getByText(/先に「決める」を押してね/)).toBeInTheDocument()
+  expect(screen.getByText(/先に「決める」をおしてね/)).toBeInTheDocument()
 
   fireEvent.change(input, { target: { value: '前の目標' } })
   expect(screen.getByRole('button', { name: /今日の目標の設定/ })).toBeEnabled()
@@ -116,11 +116,11 @@ test.each([
 test('変えて決めていないと、知らせる', () => {
   render(<App />)
   openSettings()
-  expect(screen.queryByText(/押すまで、変わりません/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/おすまで、変わりません/)).not.toBeInTheDocument()
   check('国語')
-  expect(screen.getByText(/押すまで、変わりません/)).toBeInTheDocument()
+  expect(screen.getByText(/おすまで、変わりません/)).toBeInTheDocument()
   check('国語')
-  expect(screen.queryByText(/押すまで、変わりません/)).not.toBeInTheDocument()
+  expect(screen.queryByText(/おすまで、変わりません/)).not.toBeInTheDocument()
 })
 
 test('別のタブで設定が変わったら、画面も新しい内容になる', () => {

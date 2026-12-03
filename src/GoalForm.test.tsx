@@ -25,7 +25,7 @@ function typeTitle(value: string) {
 
 test('目標を決めると「今日」に出て、開き直しても残る', () => {
   const { unmount } = render(<App />)
-  press(/目標を決める。ここを押してね/)
+  press(/目標を決める。ここをおしてね/)
   expect(screen.getByRole('button', { name: '決める' })).toBeDisabled()
 
   typeTitle('  漢字をがんばる  ')

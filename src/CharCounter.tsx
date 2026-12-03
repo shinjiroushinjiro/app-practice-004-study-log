@@ -11,7 +11,7 @@ export default function CharCounter({ id, length, max }: Props) {
   const full = remaining === 0
   return (
     <p id={id} className={full ? 'counter full' : 'counter'}>
-      あと {remaining} 文字{full && '。これ以上は書けないよ'}
+      あと{remaining}文字{full && '。これ以上は書けないよ'}
     </p>
   )
 }

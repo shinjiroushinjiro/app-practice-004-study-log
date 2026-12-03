@@ -94,11 +94,11 @@ export default function GoalSettingsForm({ settings, appliesToday, onSave }: Pro
 
       <p>
         {appliesToday
-          ? '「決める」を押すと、今日の目標から変わります。'
+          ? '「決める」をおすと、今日の目標から変わります。'
           : '変えた内容は、まだ目標が決まっていない日から使います。'}
       </p>
-      {!ready && <p className="summary">{missing.join('と')}を 1 つ以上えらんでね。</p>}
-      {ready && changed && <p className="summary">「決める」を押すまで、変わりません。</p>}
+      {!ready && <p className="summary">{missing.join('と')}を1つ以上えらんでね。</p>}
+      {ready && changed && <p className="summary">「決める」をおすまで、変わりません。</p>}
       <button type="submit" className="primary" disabled={!ready}>
         決める
       </button>

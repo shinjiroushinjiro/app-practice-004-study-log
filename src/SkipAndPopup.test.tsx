@@ -119,7 +119,7 @@ test('日ごとの目標が読めないときは、花が無いように見せ�
   localStorage.setItem('study-log.daily-goals', 'こわれた中身')
   render(<App />)
   press('1週間')
-  expect(screen.queryByText('この週に咲いた花')).not.toBeInTheDocument()
+  expect(screen.queryByText('この週にさいた花')).not.toBeInTheDocument()
   press('花畑')
   expect(screen.getByText('今は花畑を出せません。')).toBeInTheDocument()
 })

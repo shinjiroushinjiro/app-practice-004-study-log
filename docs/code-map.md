@@ -47,7 +47,7 @@
 | `useSubjects.ts` | 教科の名前と表示を、どの画面からも使えるようにする |
 | `screens.ts` | 画面の名前、一番上の見出し、タブの一覧 |
 | `demo.ts` | 開発中だけのテスト用の記録（`?demo=on` で入れ、`?demo=off` で戻す。`?demo=on&flowers=10` で花の数を決められる） |
-| `ErrorBoundary.tsx` | 画面を描く途中で例外が出たとき、真っ白にせず「読み込み直す」を出す部品（`main.tsx` で `App` を包む） |
+| `ErrorBoundary.tsx` | 画面を描く途中で例外が出たとき、真っ白にせず「読みこみ直す」を出す部品（`main.tsx` で `App` を包む） |
 | `main.tsx` | アプリの入口。画面を出す。開発中だけ、`demo.ts` の出し入れを先に行う |
 
 ## 見た目

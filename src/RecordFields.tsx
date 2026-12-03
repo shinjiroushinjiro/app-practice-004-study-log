@@ -87,7 +87,7 @@ export function TimePicker({
           aria-pressed={choice === 'other'}
           onClick={() => onChange({ ...value, choice: 'other' })}
         >
-          他
+          ほか
         </button>
       </div>
       {choice === 'other' && (
@@ -106,7 +106,7 @@ export function TimePicker({
       )}
       {error && (
         <p className="error">
-          「時間」の欄は 0〜{MAX_MINUTES / 60}、「分」の欄は 0〜59 を入れてね。ぜんぶで 1分〜{MAX_MINUTES / 60}時間までだよ。
+          「時間」は 0〜{MAX_MINUTES / 60}、「分」は 0〜59 を入れてね。ぜんぶで 1分〜{MAX_MINUTES / 60}時間までだよ。
         </p>
       )}
     </fieldset>

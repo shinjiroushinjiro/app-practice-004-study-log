@@ -21,9 +21,9 @@ export default class ErrorBoundary extends Component<{ children: ReactNode }, St
     return (
       <main role="alert">
         <h1>うまく表示できませんでした</h1>
-        <p>記録は消えていないよ。もう一度読み込んでみてね。</p>
+        <p>記録は消えていないよ。もう一度読みこんでみてね。</p>
         <button type="button" className="primary" onClick={() => location.reload()}>
-          読み込み直す
+          読みこみ直す
         </button>
       </main>
     )

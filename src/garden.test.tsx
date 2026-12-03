@@ -98,5 +98,5 @@ test('下のタブから花畑を開ける。花が無いときは、そう伝�
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: '花畑' }))
   expect(screen.getByRole('img', { name: '花畑。花が0輪' })).toBeInTheDocument()
-  expect(screen.getByText('目標ができると、花が咲くよ。')).toBeInTheDocument()
+  expect(screen.getByText('目標ができると、花がさくよ。')).toBeInTheDocument()
 })
