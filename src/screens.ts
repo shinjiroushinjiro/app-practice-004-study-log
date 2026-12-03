@@ -19,7 +19,7 @@ export const TABS: { screen: Screen; label: string }[] = [
 
 // 画面の一番上に出す見出し。アプリの名前は「今日」だけ
 export const TITLES: Record<Screen, string> = {
-  today: '勉強きろく',
+  today: '勉強記録',
   add: 'あとから入力',
   week: '1週間の記録',
   report: 'まとめの紙',

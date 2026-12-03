@@ -1,4 +1,4 @@
-# 勉強きろく（勉強時間の記録アプリ）
+# 勉強記録（勉強時間の記録アプリ）
 
 [![CI](https://github.com/shinjiroushinjiro/app-practice-004-study-log/actions/workflows/ci.yml/badge.svg)](https://github.com/shinjiroushinjiro/app-practice-004-study-log/actions/workflows/ci.yml)
 
