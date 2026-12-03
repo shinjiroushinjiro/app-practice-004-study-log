@@ -69,7 +69,7 @@ test('記録すると、ポップアップ、今日、1週間に花が出る。�
   press('とじる')
 
   press('もどる')
-  const today = screen.getByRole('region', { name: '今日咲いた花' })
+  const today = screen.getByRole('region', { name: '今日さいた花' })
   expect(within(today).getAllByRole('img', { name: '算数の花' })).toHaveLength(2)
 
   press('1週間')
@@ -81,5 +81,5 @@ test('記録すると、ポップアップ、今日、1週間に花が出る。�
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   press(/消す/)
   press('もどる')
-  expect(screen.queryByRole('region', { name: '今日咲いた花' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: '今日さいた花' })).not.toBeInTheDocument()
 })

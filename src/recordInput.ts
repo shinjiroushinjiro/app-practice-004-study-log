@@ -42,14 +42,14 @@ export function dateErrorOf(input: DateErrorInput): string {
   const lastYear = parseDate(String(Number(today.slice(0, 4)) - 1), monthText, dayText)
   const lastYearIsValid = lastYear !== null && lastYear >= oldestDate(today)
 
-  if (!/^\d{4}$/.test(yearText.normalize('NFKC').trim())) return '年は 4 けたの数字で入れてね。'
+  if (!/^\d{4}$/.test(yearText.normalize('NFKC').trim())) return '年は4けたの数字で入れてね。'
   if (typedDate === null) return 'その日はありません。数字をたしかめてね。'
   if (typedDate > today) {
     return lastYearIsValid
-      ? 'まだ来ていない日です。年の欄をたしかめてね。'
+      ? 'まだ来ていない日です。年をたしかめてね。'
       : 'まだ来ていない日は、記録できません。'
   }
-  return '1 年より前の日は、記録できません。'
+  return '1年より前の日は、記録できません。'
 }
 
 // 書いている途中や、確定のつもりの Enter で、記録されないようにする

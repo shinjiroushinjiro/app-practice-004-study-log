@@ -112,7 +112,7 @@ test('止め忘れて長くなったら、知らせて分を入れ直しても�
   vi.setSystemTime(new Date(2026, 0, 16, 7, 0))
   render(<App />)
   press('おわる')
-  expect(screen.getByText(/止め忘れていたら/)).toBeInTheDocument()
+  expect(screen.getByText(/止めわすれていたら/)).toBeInTheDocument()
   expect(minuteInput()).toHaveValue('')
   expect(area().getByRole('button', { name: '記録する' })).toBeDisabled()
 
@@ -186,7 +186,7 @@ test('分の欄で Enter を押しても、記録しない', () => {
   start()
   pass(5)
   press('おわる')
-  press('他')
+  press('ほか')
   // preventDefault されると、fireEvent は false を返す
   expect(fireEvent.keyDown(minuteInput(), { key: 'Enter' })).toBe(false)
 })
@@ -235,7 +235,7 @@ test('一時停止の間は数えない。つづきをはかると、続きか�
   unmount()
   render(<App />)
   expect(screen.getByText('一時停止中')).toBeInTheDocument()
-  press('つづきをはかる')
+  press('続きをはかる')
   pass(3)
   expect(screen.getByRole('timer')).toHaveTextContent('08:00')
   press('おわる')
@@ -260,7 +260,7 @@ test('二度押しでは、一時停止や再開にならない', () => {
 
   pass(1)
   press('一時停止')
-  press('つづきをはかる')
+  press('続きをはかる')
   expect(screen.getByText('一時停止中')).toBeInTheDocument()
 })
 

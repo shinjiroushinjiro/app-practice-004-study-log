@@ -174,7 +174,7 @@ export default function Garden({ records, goals, today }: Props) {
       </svg>
 
       <p className="summary">
-        {flowers.length === 0 ? '目標ができると、花が咲くよ。' : `花 ${flowers.length}輪`}
+        {flowers.length === 0 ? '目標ができると、花がさくよ。' : `花 ${flowers.length}輪`}
       </p>
       <p className="garden-note">
         目標ができた回数 {achieved}回・記録した日 {recordedDates(records).length}日

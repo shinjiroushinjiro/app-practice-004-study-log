@@ -58,7 +58,7 @@ function Confirm({
     <form onSubmit={handleSubmit} noValidate>
       {tooLong && (
         <p className="error">
-          {MAX_MINUTES}分より長くなっています。止め忘れていたら、勉強した分を入れてね。
+          {MAX_MINUTES}分より長くなっています。止めわすれていたら、勉強した分を入れてね。
         </p>
       )}
       {/* はかり始めた日の目標の教科は、非表示でも選べる */}
@@ -177,7 +177,7 @@ export default function Timer({
               }
             }}
           >
-            {paused ? 'つづきをはかる' : '一時停止'}
+            {paused ? '続きをはかる' : '一時停止'}
           </button>
           <button type="button" className="primary timer-stop" onClick={() => onStop(timer.startedAt)}>
             おわる

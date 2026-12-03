@@ -15,7 +15,7 @@ type Props = {
 export default function WeekFlowers({ dates, weekdays, records, goals }: Props) {
   return (
     <>
-      <h3>この週に咲いた花</h3>
+      <h3>この週にさいた花</h3>
       <ol className="week-flowers">
         {dates.map((date, i) => (
           <li key={date} aria-label={`${weekdays[i]}曜日の花`}>

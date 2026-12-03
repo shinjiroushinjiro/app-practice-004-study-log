@@ -78,7 +78,7 @@ test('無い日、未来の日、1 年より前の日は記録できない', () 
   for (const [year, month, day, text] of [
     ['2025', '2', '30', 'その日はありません'],
     ['2026', '1', '16', 'まだ来ていない日'],
-    ['2025', '1', '14', '1 年より前'],
+    ['2025', '1', '14', '1年より前'],
   ]) {
     setDate(year, month, day)
     expect(screen.getByText(text, { exact: false })).toBeInTheDocument()
@@ -101,7 +101,7 @@ test('「ほかの日」は今年が入っていて、全角でも打てる', ()
 test('「他」は時間と分を打ち、合わせて 1〜180 分', () => {
   openForm()
   press('英語')
-  press('他')
+  press('ほか')
   for (const [hours, minutes] of [['0', '0'], ['3', '1'], ['', '60'], ['1.5', ''], ['', 'あ'], ['', '']]) {
     type('時間', hours)
     type('分', minutes)
@@ -207,10 +207,10 @@ test('年がおかしいときは、年の欄を確かめるように知らせ�
   press('国語')
   press('5分')
   setDate('2027', '12', '28')
-  expect(screen.getByText(/年の欄をたしかめてね/)).toBeInTheDocument()
+  expect(screen.getByText(/年をたしかめてね/)).toBeInTheDocument()
   expect(screen.getByText('日付をたしかめてね。')).toBeInTheDocument()
   setDate('26', '1', '4')
-  expect(screen.getByText(/年は 4 けた/)).toBeInTheDocument()
+  expect(screen.getByText(/年は4けた/)).toBeInTheDocument()
 })
 
 test('記録したあとは、日付が今日に戻る', () => {

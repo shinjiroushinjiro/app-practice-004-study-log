@@ -9,11 +9,11 @@ import type { MathName, StudyRecord } from './records.ts'
 import { clearTimer, continueTimer, pauseTimer, resumeTimer, startTimer, stopTimer } from './storage.ts'
 import type { TimerState } from './timer.ts'
 
-const TIMER_DONE_ELSEWHERE = 'この計測は、別の画面で記録か取り消しが済んでいます。'
+const TIMER_DONE_ELSEWHERE = 'この計測は、別の画面で記録か取り消しがすんでいます。'
 const TIMER_CHANGED_ELSEWHERE = 'この計測は、別の画面で続きをはかりました。時間をたしかめてね。'
 const TIMER_ALREADY_SAVED = 'この時間は、もう記録できています。'
 const TIMER_NOT_CLEARED =
-  '記録はできました。片付けができなかったので、もう一度「記録する」を押してね。'
+  '記録はできました。かたづけができなかったので、もう一度「記録する」をおしてね。'
 
 type Inputs = {
   setData: Dispatch<SetStateAction<RecordsData>> // 記録の一覧と知らせを書きかえる

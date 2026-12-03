@@ -14,7 +14,7 @@ test('描く途中で例外が出ても、知らせと読み込み直すボタ�
     </ErrorBoundary>,
   )
   expect(screen.getByRole('alert')).toHaveTextContent('記録は消えていないよ')
-  expect(screen.getByRole('button', { name: '読み込み直す' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: '読みこみ直す' })).toBeInTheDocument()
 })
 
 test('例外が無いときは、そのまま中身を出す', () => {

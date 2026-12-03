@@ -67,7 +67,7 @@ export default function GoalForm({ goal, onSave, onOpenSettings }: Props) {
       >
         今日の目標の設定 &gt;
       </button>
-      {unsaved && <p>設定を開くには、先に「決める」を押してね。</p>}
+      {unsaved && <p>設定を開くには、先に「決める」をおしてね。</p>}
     </form>
   )
 }

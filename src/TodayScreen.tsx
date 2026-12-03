@@ -1,4 +1,4 @@
-// 「今日」の画面。上から、大きい目標、今日の目標、今日咲いた花、計測（主役）。
+// 「今日」の画面。上から、大きい目標、今日の目標、今日さいた花、計測（主役）。
 // はかり終わった後は、記録の入力欄だけを出す。
 import Flower from './Flower.tsx'
 import Timer from './Timer.tsx'
@@ -24,7 +24,7 @@ export default function TodayScreen({ study, notice, onNotice, go }: Props) {
     <>
       {!confirming && !goalData.broken && (
         <button type="button" className="big-goal" onClick={() => go('goal')}>
-          <span>{goalData.goal?.title ?? '目標を決める。ここを押してね！'}</span>
+          <span>{goalData.goal?.title ?? '目標を決める。ここをおしてね！'}</span>
           <span aria-hidden="true">&gt;</span>
         </button>
       )}
@@ -37,8 +37,8 @@ export default function TodayScreen({ study, notice, onNotice, go }: Props) {
         />
       )}
       {!confirming && todayFlowers.length > 0 && (
-        <section className="today-flowers" aria-label="今日咲いた花">
-          <h2>今日咲いた花</h2>
+        <section className="today-flowers" aria-label="今日さいた花">
+          <h2>今日さいた花</h2>
           <p className="flowers">
             {todayFlowers.map((kind, i) => (
               <Flower key={i} kind={kind} size={32} />
