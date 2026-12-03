@@ -46,7 +46,7 @@ const OLD = {
 
 test('アプリの名前が見出しに出る', () => {
   render(<App />)
-  expect(screen.getByRole('heading', { name: '勉強きろく' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: '勉強記録' })).toBeInTheDocument()
 })
 
 test('教科と分を選ぶと記録でき、開き直しても残る', () => {
